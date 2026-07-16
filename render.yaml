@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: bioma
+    runtime: python
+    plan: starter
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn bioma_project.wsgi:application"
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        sync: false        # la escribes tú a mano en el dashboard de Render
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: DATABASE_URL
+        sync: false        # connection string de Neon, pegada solo en Render
+      - key: DB_SSL_REQUIRE
+        value: "True"
+      - key: WOMPI_ENV
+        value: "sandbox"
+      - key: WOMPI_PUBLIC_KEY
+        sync: false
+      - key: WOMPI_PRIVATE_KEY
+        sync: false
+      - key: WOMPI_INTEGRITY_SECRET
+        sync: false
+      - key: WOMPI_EVENTS_SECRET
+        sync: false
+      - key: EMAIL_HOST
+        sync: false
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
+    autoDeploy: true

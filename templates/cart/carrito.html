@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Tu carrito</h3>
+{% if carrito %}
+<table class="table align-middle">
+  <thead><tr><th>Producto</th><th>Precio</th><th>Cantidad</th><th>Subtotal</th><th></th></tr></thead>
+  <tbody>
+  {% for item in carrito %}
+    <tr>
+      <td>{{ item.producto.nombre }}</td>
+      <td>${{ item.producto.precio|floatformat:0 }}</td>
+      <td>
+        <form method="post" action="{% url 'cart:actualizar' item.producto.id %}" class="d-flex">
+          {% csrf_token %}
+          <input type="number" name="cantidad" value="{{ item.cantidad }}" min="1" class="form-control form-control-sm" style="width:70px">
+          <button class="btn btn-sm btn-bioma-outline ms-1">Actualizar</button>
+        </form>
+      </td>
+      <td>${{ item.subtotal|floatformat:0 }}</td>
+      <td>
+        <form method="post" action="{% url 'cart:eliminar' item.producto.id %}">
+          {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Quitar</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<div class="text-end">
+  <h5>Total: ${{ carrito.total|floatformat:0 }}</h5>
+  <a href="{% url 'orders:checkout' %}" class="btn btn-bioma btn-lg">Ir a pagar</a>
+</div>
+{% else %}
+<p>Tu carrito está vacío. <a href="{% url 'catalog:producto_lista' %}">Ver productos</a></p>
+{% endif %}
+{% endblock %}

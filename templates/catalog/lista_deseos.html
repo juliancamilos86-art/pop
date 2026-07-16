@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Mi lista de deseos</h3>
+<div class="row g-3">
+{% for d in deseos %}
+  <div class="col-6 col-md-3">
+    <div class="card card-producto h-100">
+      <div class="card-body">
+        <h6>{{ d.producto.nombre }}</h6>
+        <p class="precio">${{ d.producto.precio|floatformat:0 }}</p>
+        <a href="{{ d.producto.get_absolute_url }}" class="btn btn-bioma-outline btn-sm">Ver</a>
+        <form method="post" action="{% url 'catalog:alternar_deseo' d.producto.id %}" class="d-inline">
+          {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Quitar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+{% empty %}
+  <p>Aún no has guardado productos.</p>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Reporte de ventas</h3>
+<p class="fs-4 precio">Total confirmado: ${{ total_ventas|floatformat:0 }}</p>
+
+<h5>Productos más vendidos</h5>
+<table class="table">
+  <thead><tr><th>Producto</th><th>Unidades</th></tr></thead>
+  <tbody>
+  {% for p in top_productos %}
+    <tr><td>{{ p.nombre_producto }}</td><td>{{ p.unidades }}</td></tr>
+  {% empty %}
+    <tr><td colspan="2">Aún no hay ventas confirmadas.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h5>Pedidos por estado</h5>
+<table class="table">
+  <thead><tr><th>Estado</th><th>Cantidad</th></tr></thead>
+  <tbody>
+  {% for e in pedidos_por_estado %}
+    <tr><td>{{ e.estado }}</td><td>{{ e.total }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

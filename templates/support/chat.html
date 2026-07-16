@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-md-6">
+<h4>Ayuda BIOMA</h4>
+<div class="border rounded p-3 mb-3" style="height:320px; overflow-y:auto;">
+  {% for m in mensajes %}
+    <p class="{% if m.origen == 'usuario' %}text-end{% endif %}">
+      <span class="badge {% if m.origen == 'usuario' %}bg-secondary{% else %}bioma-badge{% endif %}">{{ m.get_origen_display }}</span>
+      {{ m.texto }}
+    </p>
+  {% empty %}
+    <p class="text-muted">Escríbenos tu pregunta, por ejemplo sobre envíos, pagos o devoluciones.</p>
+  {% endfor %}
+</div>
+<form method="post" action="{% url 'support:enviar_mensaje' %}" class="d-flex gap-2 mb-2">
+  {% csrf_token %}
+  <input class="form-control" type="text" name="texto" placeholder="Escribe tu mensaje..." required>
+  <button class="btn btn-bioma">Enviar</button>
+</form>
+{% if not conversacion.escalada_a_humano %}
+<form method="post" action="{% url 'support:escalar' %}">
+  {% csrf_token %}
+  <button class="btn btn-bioma-outline btn-sm">Hablar con un agente humano</button>
+</form>
+{% else %}
+<p class="text-muted small">Conversación escalada a un agente. Te responderán aquí.</p>
+{% endif %}
+</div>
+</div>
+{% endblock %}

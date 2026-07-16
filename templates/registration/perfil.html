@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-md-6">
+<h3>Mi perfil</h3>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-bioma">Guardar cambios</button>
+</form>
+<hr class="my-4">
+<a href="{% url 'accounts:eliminar_cuenta' %}" class="text-danger">Eliminar mi cuenta</a>
+</div>
+</div>
+{% endblock %}

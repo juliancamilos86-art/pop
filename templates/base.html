@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+{% load i18n %}
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}{{ tenant.nombre|default:"BIOMA" }}{% endblock %}</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="{% load static %}{% static 'css/bioma.css' %}">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg bioma-navbar">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'catalog:home' %}">
+      <img src="{% static 'img/logo-solo.png' %}" alt="BIOMA" height="42">
+      <span class="brand-word">{{ tenant.nombre|default:"BIOMA" }}</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <form class="d-flex mx-auto my-2 my-lg-0" method="get" action="{% url 'catalog:producto_lista' %}" style="max-width:420px;width:100%;">
+        <input class="form-control" type="search" name="q" placeholder="Buscar productos..." value="{{ q }}">
+        <button class="btn btn-bioma ms-2" type="submit">Buscar</button>
+      </form>
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'support:chat' %}">💬 Ayuda</a>
+        </li>
+        {% if user.is_authenticated %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'catalog:lista_deseos' %}">♡ Deseos</a></li>
+        {% endif %}
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'cart:ver_carrito' %}">
+            🛒 Carrito <span class="badge bioma-badge">{{ carrito_actual|length }}</span>
+          </a>
+        </li>
+        {% if user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'accounts:perfil' %}">{{ user.first_name|default:user.username }}</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'orders:mis_pedidos' %}">Mis pedidos</a></li>
+          <li class="nav-item">
+            <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+              <button class="btn btn-link nav-link p-0" type="submit">Salir</button>
+            </form>
+          </li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Iniciar sesión</a></li>
+          <li class="nav-item"><a class="btn btn-bioma-outline" href="{% url 'accounts:registro' %}">Crear cuenta</a></li>
+        {% endif %}
+        <li class="nav-item">
+          <form action="{% url 'set_language' %}" method="post" class="d-flex">
+            {% csrf_token %}
+            <input name="next" type="hidden" value="{{ request.path }}">
+            <select name="language" class="form-select form-select-sm" onchange="this.form.submit()">
+              {% get_current_language as LANGUAGE_CODE %}
+              <option value="es" {% if LANGUAGE_CODE == "es" %}selected{% endif %}>ES</option>
+              <option value="en" {% if LANGUAGE_CODE == "en" %}selected{% endif %}>EN</option>
+            </select>
+          </form>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="container my-4">
+  {% for message in messages %}
+    <div class="alert alert-success">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="bioma-footer text-center py-4 mt-5">
+  <p class="mb-1">&copy; {% now "Y" %} {{ tenant.nombre|default:"BIOMA" }} · Hecho con raíces 🌱</p>
+  <p class="mb-0">
+    <a href="{% url 'privacidad' %}" class="text-decoration-none">Política de privacidad</a> ·
+    <a href="{% url 'terminos' %}" class="text-decoration-none">Términos y condiciones</a>
+  </p>
+</footer>
+
+<!-- RF-43/44: banner de consentimiento de cookies -->
+<div id="bioma-cookie-banner" class="d-none position-fixed bottom-0 start-0 end-0 p-3" style="background:#20371A; color:#fff; z-index:1050;">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span>Usamos cookies esenciales para el carrito y la sesión, y cookies analíticas opcionales.
+      <a href="{% url 'privacidad' %}" class="text-white">Más información</a>.</span>
+    <div>
+      <button class="btn btn-sm btn-light me-2" onclick="biomaCookies('rechazadas')">Solo esenciales</button>
+      <button class="btn btn-sm btn-bioma" style="background:#fff;color:#20371A;" onclick="biomaCookies('aceptadas')">Aceptar todas</button>
+    </div>
+  </div>
+</div>
+<script>
+function biomaCookies(valor) {
+  document.cookie = "bioma_consentimiento_cookies=" + valor + ";path=/;max-age=" + (60*60*24*365);
+  document.getElementById("bioma-cookie-banner").classList.add("d-none");
+}
+document.addEventListener("DOMContentLoaded", function () {
+  if (!document.cookie.includes("bioma_consentimiento_cookies=")) {
+    document.getElementById("bioma-cookie-banner").classList.remove("d-none");
+  }
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

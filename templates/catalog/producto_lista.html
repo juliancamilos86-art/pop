@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+  <div class="col-md-3">
+    <h6>Categorías</h6>
+    <ul class="list-unstyled">
+      <li><a href="{% url 'catalog:producto_lista' %}">Todas</a></li>
+      {% for c in categorias %}
+        <li><a href="?categoria={{ c.slug }}">{{ c.nombre }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+  <div class="col-md-9">
+    <div class="row g-4">
+      {% for producto in page_obj %}
+        <div class="col-6 col-md-4">
+          <div class="card card-producto h-100">
+            {% if producto.imagenes.first %}
+              <img src="{{ producto.imagenes.first.imagen.url }}" class="card-img-top" alt="{{ producto.nombre }}">
+            {% endif %}
+            <div class="card-body">
+              <h6>{{ producto.nombre }}</h6>
+              <p class="precio">${{ producto.precio|floatformat:0 }}</p>
+              <a href="{{ producto.get_absolute_url }}" class="btn btn-bioma-outline btn-sm">Ver</a>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <p>No se encontraron productos.</p>
+      {% endfor %}
+    </div>
+    <nav class="mt-4">
+      <ul class="pagination">
+        {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a></li>{% endif %}
+        {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a></li>{% endif %}
+      </ul>
+    </nav>
+  </div>
+</div>
+{% endblock %}

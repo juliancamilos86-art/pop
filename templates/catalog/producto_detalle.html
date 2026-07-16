@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-6">
+    {% for img in producto.imagenes.all %}
+      <img src="{{ img.imagen.url }}" class="img-fluid rounded mb-2" alt="{{ producto.nombre }}">
+    {% endfor %}
+    {% if producto.video_url %}
+      <div class="ratio ratio-16x9 mt-2">
+        <iframe src="{{ producto.video_url }}" allowfullscreen></iframe>
+      </div>
+    {% endif %}
+  </div>
+  <div class="col-md-6">
+    <h2>{{ producto.nombre }}</h2>
+    <p>⭐ {{ producto.calificacion_promedio }} ({{ producto.resenas.count }} reseñas)</p>
+    <p class="precio fs-3">${{ producto.precio|floatformat:0 }} {{ producto.tenant.moneda_default }}</p>
+    <p>{{ producto.descripcion }}</p>
+    {% if producto.disponible %}
+      <form method="post" action="{% url 'cart:agregar' producto.id %}">
+        {% csrf_token %}
+        <input type="number" name="cantidad" value="1" min="1" class="form-control w-25 d-inline-block mb-2">
+        <button class="btn btn-bioma">Agregar al carrito</button>
+      </form>
+    {% else %}
+      <p class="text-danger">Agotado</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if relacionados %}
+<h5 class="mt-5">También te puede interesar</h5>
+<div class="row g-3">
+  {% for r in relacionados %}
+    <div class="col-6 col-md-3">
+      <div class="card card-producto h-100">
+        <div class="card-body">
+          <h6>{{ r.nombre }}</h6>
+          <p class="precio">${{ r.precio|floatformat:0 }}</p>
+          <a href="{{ r.get_absolute_url }}" class="btn btn-bioma-outline btn-sm">Ver</a>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

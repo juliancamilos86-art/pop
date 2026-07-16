@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="text-center py-5">
+  <h3>Pedido #{{ pedido.id }}</h3>
+  <p>Estado: <strong>{{ pedido.get_estado_display }}</strong></p>
+  <p>El estado final se confirma automáticamente vía webhook de Wompi. Revisa "Mis pedidos" en unos segundos si aún aparece pendiente.</p>
+  <a href="{% url 'orders:mis_pedidos' %}" class="btn btn-bioma">Mis pedidos</a>
+</div>
+{% endblock %}

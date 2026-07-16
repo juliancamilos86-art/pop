@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Política de tratamiento de datos personales</h3>
+<p>{{ tenant.nombre|default:"BIOMA" }} trata tus datos personales conforme a la Ley 1581 de 2012 y el
+Decreto 1377 de 2013 de Colombia. Recopilamos únicamente los datos necesarios para procesar tus pedidos
+(nombre, correo, teléfono, dirección de envío) y no compartimos tu información con terceros salvo
+para el procesamiento del pago (pasarela certificada PCI-DSS) y el envío (transportadora).</p>
+<p>Puedes solicitar la actualización, corrección o eliminación de tus datos escribiendo a soporte, o
+desde tu perfil en "Eliminar mi cuenta".</p>
+{% endblock %}

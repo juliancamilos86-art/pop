@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Pedido #{{ pedido.id }}</h3>
+<p>Estado: <strong>{{ pedido.get_estado_display }}</strong></p>
+<p>Envío a: {{ pedido.direccion_envio }}, {{ pedido.ciudad }}</p>
+<ul class="list-group mb-3">
+  {% for item in pedido.items.all %}
+    <li class="list-group-item d-flex justify-content-between">
+      <span>{{ item.nombre_producto }} x{{ item.cantidad }}</span><span>${{ item.subtotal|floatformat:0 }}</span>
+    </li>
+  {% endfor %}
+</ul>
+<h5>Total: ${{ pedido.total|floatformat:0 }} {{ pedido.moneda }}</h5>
+{% endblock %}

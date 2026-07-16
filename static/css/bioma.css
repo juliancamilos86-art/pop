@@ -1,0 +1,54 @@
+@font-face {
+  font-family: "Montserrat";
+  src: url("../fonts/Montserrat-VariableFont_wght.ttf") format("truetype-variations");
+  font-weight: 100 900;
+  font-style: normal;
+}
+
+:root {
+  --bioma-verde-selva: #20371A;
+  --bioma-fondo: #FFFFFF;
+}
+
+body {
+  font-family: "Montserrat", sans-serif;
+  background-color: var(--bioma-fondo);
+  color: var(--bioma-verde-selva);
+}
+
+.bioma-navbar {
+  background-color: var(--bioma-fondo);
+  border-bottom: 1px solid rgba(32, 55, 26, 0.15);
+}
+.brand-word {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--bioma-verde-selva);
+}
+.nav-link { color: var(--bioma-verde-selva) !important; }
+
+.btn-bioma {
+  background-color: var(--bioma-verde-selva);
+  color: #fff;
+  border: none;
+}
+.btn-bioma:hover { background-color: #16260f; color: #fff; }
+
+.btn-bioma-outline {
+  border: 1.5px solid var(--bioma-verde-selva);
+  color: var(--bioma-verde-selva);
+  background: transparent;
+  padding: .375rem .9rem;
+  border-radius: .375rem;
+  text-decoration: none;
+}
+.btn-bioma-outline:hover { background-color: var(--bioma-verde-selva); color: #fff; }
+
+.bioma-badge { background-color: var(--bioma-verde-selva); }
+
+.card-producto { border: 1px solid rgba(32,55,26,.12); border-radius: .75rem; transition: transform .15s ease; }
+.card-producto:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(32,55,26,.12); }
+
+.bioma-footer { color: var(--bioma-verde-selva); font-size: .9rem; }
+
+.precio { color: var(--bioma-verde-selva); font-weight: 700; }

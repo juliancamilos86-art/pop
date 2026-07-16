@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<div class="text-center py-5">
+  <img src="{% static 'img/logo-full.png' %}" alt="BIOMA" style="max-height:220px;">
+  <p class="lead mt-3">Productos naturales, cultivados con raíz.</p>
+  <a href="{% url 'catalog:producto_lista' %}" class="btn btn-bioma btn-lg mt-2">Ver catálogo</a>
+</div>
+
+<div class="row g-4">
+  {% for producto in productos %}
+    <div class="col-6 col-md-4 col-lg-3">
+      <div class="card card-producto h-100">
+        {% if producto.imagenes.first %}
+          <img src="{{ producto.imagenes.first.imagen.url }}" class="card-img-top" alt="{{ producto.nombre }}">
+        {% endif %}
+        <div class="card-body">
+          <h6 class="card-title">{{ producto.nombre }}</h6>
+          <p class="precio mb-2">${{ producto.precio|floatformat:0 }} {{ producto.tenant.moneda_default }}</p>
+          <a href="{{ producto.get_absolute_url }}" class="btn btn-bioma-outline btn-sm">Ver producto</a>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p>Aún no hay productos publicados en esta tienda.</p>
+  {% endfor %}
+</div>
+{% endblock %}
