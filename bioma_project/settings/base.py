@@ -5,6 +5,7 @@ tiene FK a Tenant. Se eligió sobre esquema-por-tenant (django-tenants) porque
 Neon (Postgres serverless) maneja mejor una sola conexión/esquema por app,
 evitando la sobrecarga de crear/migrar N esquemas dinámicamente.
 """
+import os
 from pathlib import Path
 from decouple import config, Csv
 import dj_database_url
@@ -136,6 +137,15 @@ STORAGES = {
 
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+# ---- Cloudinary: almacenamiento de imagenes (media) ----
+# Render Free tiene disco efimero: sin esto las imagenes subidas se pierden en cada deploy.
+# CLOUDINARY_URL contiene el secreto: solo se define en Render -> Environment, nunca en git.
+CLOUDINARY_URL = config("CLOUDINARY_URL", default="")
+if CLOUDINARY_URL:
+    os.environ.setdefault("CLOUDINARY_URL", CLOUDINARY_URL)
+    INSTALLED_APPS += ["cloudinary_storage", "cloudinary"]
+    STORAGES["default"] = {"BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage"}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

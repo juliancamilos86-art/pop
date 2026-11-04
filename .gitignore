@@ -1,1 +1,9 @@
 bioma_fix_bootstrap.zip
+.venv/
+.env
+media/
+staticfiles/
+db.sqlite3
+__pycache__/
+*.pyc
+codigo_bioma.txt
