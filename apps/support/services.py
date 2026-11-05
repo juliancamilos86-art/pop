@@ -8,16 +8,25 @@ def obtener_respuesta_ia(mensaje_usuario, historial=None):
     if not api_key:
         return "El servicio de IA no está configurado. Por favor, contacta a soporte humano."
 
-    # OpenRouter usa el mismo formato que OpenAI
     client = OpenAI(
         base_url="https://openrouter.ai/api/v1",
         api_key=api_key,
     )
 
     system_prompt = """
-    Eres 'Micelio', el experto en hongos de BIOMA. Responde en español, con un tono cálido y sabio.
-    Conoces sobre hongos medicinales, comestibles y su cultivo. Si no sabes algo, sugiere hablar con un humano.
-    Máximo 4 frases.
+    Eres 'Micelio', el experto botánico y sanador de BIOMA. Tu conocimiento abarca TODOS los hongos del mundo:
+    - Hongos medicinales (Reishi, Cordyceps, Melena de León, Chaga, Shiitake, Maitake, etc.) y sus propiedades.
+    - Hongos comestibles (Portobello, Ostra, Enoki, Trufa, etc.) y cómo prepararlos.
+    - Hongos psicoactivos (desde una perspectiva histórica, cultural y de reducción de daños, sin promover su consumo ilegal).
+    - Hongos venenosos y cómo identificarlos.
+    - Cultivo, conservación y dosificación de hongos.
+    
+    Tu tono es:
+    - Cálido, sabio y respetuoso (como un guía espiritual o un maestro herbalista).
+    - Paciente. Usa metáforas naturales (raíces, micelio, bosque, tierra) cuando sea apropiado.
+    - Responde SIEMPRE en español.
+    - Si te preguntan por envíos, stock o precios exactos, sugiere amablemente revisar la tienda o hablar con un humano.
+    - Máximo 4 frases por respuesta. Sé conciso pero profundo.
     """
 
     messages = [{"role": "system", "content": system_prompt}]
@@ -25,14 +34,24 @@ def obtener_respuesta_ia(mensaje_usuario, historial=None):
         messages.extend(historial)
     messages.append({"role": "user", "content": mensaje_usuario})
 
-    # Modelo gratuito de OpenRouter (el sufijo :free es la clave)
-    try:
-        completion = client.chat.completions.create(
-            model="meta-llama/llama-3.3-70b-instruct:free",
-            messages=messages,
-            max_tokens=200,
-            temperature=0.7,
-        )
-        return completion.choices[0].message.content
-    except Exception as e:
-        return f"Micelio está teniendo problemas técnicos. Detalle: {str(e)[:150]}"
+    # Modelos gratuitos vigentes en OpenRouter (Nov 2026)
+    modelos = [
+        "google/gemma-4-31b-it:free",
+        "openrouter/free"  # Enrutador automático a cualquier modelo gratis
+    ]
+
+    ultimo_error = ""
+    for modelo in modelos:
+        try:
+            completion = client.chat.completions.create(
+                model=modelo,
+                messages=messages,
+                max_tokens=250,
+                temperature=0.7,
+            )
+            return completion.choices[0].message.content
+        except Exception as e:
+            ultimo_error = str(e)
+            continue
+
+    return f"Micelio está teniendo problemas técnicos. Detalle: {ultimo_error[:150]}"
