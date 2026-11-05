@@ -27,7 +27,7 @@ def enviar_mensaje(request):
     if texto:
         Mensaje.objects.create(conversacion=conversacion, origen=Mensaje.Origen.USUARIO, texto=texto)
         if not conversacion.escalada_a_humano:
-            respuesta = obtener_respuesta_ia(texto)
+            respuesta = obtener_respuesta_ia(texto, request.tenant)
             Mensaje.objects.create(conversacion=conversacion, origen=Mensaje.Origen.BOT, texto=respuesta)
     return redirect("support:chat")
 
@@ -56,7 +56,7 @@ def api_chat(request):
             data = json.loads(request.body)
             mensaje = data.get("mensaje", "")
             if mensaje:
-                respuesta = obtener_respuesta_ia(mensaje)
+                respuesta = obtener_respuesta_ia(mensaje, request.tenant)
                 return JsonResponse({"respuesta": respuesta})
         except Exception as e:
             return JsonResponse({"error": str(e)}, status=400)
