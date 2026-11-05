@@ -99,9 +99,9 @@
     <div id="hongo-flotante" class="animar">🍄</div>
 
     <div id="hongo-ventana">
-        <div class="hongo-header">Guía de BIOMA 🍄</div>
+        <div class="hongo-header">Micelio 🍄</div>
         <div class="hongo-mensajes" id="hongo-mensajes">
-            <div class="hongo-mensaje bot">Hola, soy el guía de BIOMA. ¿En qué puedo ayudarte hoy?</div>
+            <div class="hongo-mensaje bot">Hola, soy Micelio, el experto en hongos de BIOMA. ¿En qué puedo ayudarte hoy?</div>
         </div>
         <div class="hongo-input-container">
             <input type="text" class="hongo-input" id="hongo-input" placeholder="Escribe tu mensaje...">
@@ -116,43 +116,51 @@
 
     <!-- Script del Hongo Arrastrable -->
     <script>
-    document.addEventListener("DOMContentLoaded", function() {
-        const hongo = document.getElementById("hongo-flotante");
-        const ventana = document.getElementById("hongo-ventana");
+document.addEventListener("DOMContentLoaded", function() {
+    const hongo = document.getElementById("hongo-flotante");
+    const ventana = document.getElementById("hongo-ventana");
+    
+    let isDragging = false;
+    let hasMoved = false;
+    let offsetX, offsetY;
+    let startX, startY;
+
+    hongo.addEventListener("mousedown", startDrag);
+    hongo.addEventListener("touchstart", startDrag, {passive: false});
+
+    function startDrag(e) {
+        if (e.type === "touchstart") e.preventDefault();
+        isDragging = true;
+        hasMoved = false;
+        hongo.classList.remove("animar");
+
+        const rect = hongo.getBoundingClientRect();
+        const clientX = e.type === "touchstart" ? e.touches[0].clientX : e.clientX;
+        const clientY = e.type === "touchstart" ? e.touches[0].clientY : e.clientY;
         
-        let isDragging = false;
-        let hasMoved = false;
-        let offsetX, offsetY;
+        startX = clientX;
+        startY = clientY;
+        offsetX = clientX - rect.left;
+        offsetY = clientY - rect.top;
 
-        hongo.addEventListener("mousedown", startDrag);
-        hongo.addEventListener("touchstart", startDrag, {passive: false});
+        document.addEventListener("mousemove", onDrag);
+        document.addEventListener("touchmove", onDrag, {passive: false});
+        document.addEventListener("mouseup", stopDrag);
+        document.addEventListener("touchend", stopDrag);
+    }
 
-        function startDrag(e) {
-            if (e.type === "touchstart") e.preventDefault();
-            isDragging = true;
-            hasMoved = false;
-            hongo.classList.remove("animar");
+    function onDrag(e) {
+        if (!isDragging) return;
+        
+        const clientX = e.type === "touchmove" ? e.touches[0].clientX : e.clientX;
+        const clientY = e.type === "touchmove" ? e.touches[0].clientY : e.clientY;
 
-            const rect = hongo.getBoundingClientRect();
-            const clientX = e.type === "touchstart" ? e.touches[0].clientX : e.clientX;
-            const clientY = e.type === "touchstart" ? e.touches[0].clientY : e.clientY;
-            
-            offsetX = clientX - rect.left;
-            offsetY = clientY - rect.top;
-
-            document.addEventListener("mousemove", onDrag);
-            document.addEventListener("touchmove", onDrag, {passive: false});
-            document.addEventListener("mouseup", stopDrag);
-            document.addEventListener("touchend", stopDrag);
+        // Si se movió más de 5px, es un arrastre
+        if (Math.abs(clientX - startX) > 5 || Math.abs(clientY - startY) > 5) {
+            hasMoved = true;
         }
 
-        function onDrag(e) {
-            if (!isDragging) return;
-            hasMoved = true;
-
-            const clientX = e.type === "touchmove" ? e.touches[0].clientX : e.clientX;
-            const clientY = e.type === "touchmove" ? e.touches[0].clientY : e.clientY;
-
+        if (hasMoved) {
             hongo.style.left = (clientX - offsetX) + "px";
             hongo.style.top = (clientY - offsetY) + "px";
             hongo.style.bottom = "auto";
@@ -162,70 +170,79 @@
                 posicionarVentana(clientX, clientY);
             }
         }
+    }
 
-        function stopDrag() {
-            if (!isDragging) return;
-            isDragging = false;
+    function stopDrag() {
+        if (!isDragging) return;
+        isDragging = false;
 
-            document.removeEventListener("mousemove", onDrag);
-            document.removeEventListener("touchmove", onDrag);
-            document.removeEventListener("mouseup", stopDrag);
-            document.removeEventListener("touchend", stopDrag);
+        document.removeEventListener("mousemove", onDrag);
+        document.removeEventListener("touchmove", onDrag);
+        document.removeEventListener("mouseup", stopDrag);
+        document.removeEventListener("touchend", stopDrag);
 
-            if (!hasMoved) {
-                if (ventana.style.display === "flex") {
-                    ventana.style.display = "none";
-                } else {
-                    ventana.style.display = "flex";
-                    const rect = hongo.getBoundingClientRect();
-                    posicionarVentana(rect.left, rect.top);
-                }
+        // Si NO se movió (fue un clic real), alternar la ventana
+        if (!hasMoved) {
+            if (ventana.style.display === "flex") {
+                ventana.style.display = "none";
+            } else {
+                ventana.style.display = "flex";
+                const rect = hongo.getBoundingClientRect();
+                posicionarVentana(rect.left, rect.top);
             }
-            hongo.classList.add("animar");
         }
+        hongo.classList.add("animar");
+    }
 
-        function posicionarVentana(x, y) {
-            let posX = x - 150;
-            let posY = y - 460;
-
-            if (posX < 10) posX = 10;
-            if (posX + 350 > window.innerWidth) posX = window.innerWidth - 360;
-            if (posY < 10) posY = y + 90;
-
-            ventana.style.left = posX + "px";
-            ventana.style.top = posY + "px";
-            ventana.style.bottom = "auto";
-            ventana.style.right = "auto";
+    // Cerrar al hacer clic fuera del recuadro
+    document.addEventListener("click", function(e) {
+        if (ventana.style.display === "flex" && !ventana.contains(e.target) && !hongo.contains(e.target)) {
+            ventana.style.display = "none";
         }
+    });
 
-        document.getElementById("hongo-btn-enviar").addEventListener("click", function() {
-            const input = document.getElementById("hongo-input");
-            const texto = input.value.trim();
-            if (!texto) return;
+    function posicionarVentana(x, y) {
+        let posX = x - 150;
+        let posY = y - 460;
 
-            const mensajes = document.getElementById("hongo-mensajes");
-            mensajes.innerHTML += `<div class="hongo-mensaje usuario" style="background-color: #20371A; color: white; margin-left: auto; border-bottom-right-radius: 0; padding: 10px 15px; border-radius: 15px; margin-bottom: 10px; max-width: 80%;">${texto}</div>`;
-            input.value = "";
+        if (posX < 10) posX = 10;
+        if (posX + 350 > window.innerWidth) posX = window.innerWidth - 360;
+        if (posY < 10) posY = y + 90;
+
+        ventana.style.left = posX + "px";
+        ventana.style.top = posY + "px";
+        ventana.style.bottom = "auto";
+        ventana.style.right = "auto";
+    }
+
+    document.getElementById("hongo-btn-enviar").addEventListener("click", function() {
+        const input = document.getElementById("hongo-input");
+        const texto = input.value.trim();
+        if (!texto) return;
+
+        const mensajes = document.getElementById("hongo-mensajes");
+        mensajes.innerHTML += `<div class="hongo-mensaje usuario" style="background-color: #20371A; color: white; margin-left: auto; border-bottom-right-radius: 0; padding: 10px 15px; border-radius: 15px; margin-bottom: 10px; max-width: 80%;">${texto}</div>`;
+        input.value = "";
+        mensajes.scrollTop = mensajes.scrollHeight;
+
+        const csrfToken = document.cookie.split('; ').find(row => row.startsWith('csrftoken'))?.split('=')[1];
+
+        fetch("/soporte/api/chat/", {
+            method: "POST",
+            headers: {"Content-Type": "application/json", "X-CSRFToken": csrfToken},
+            body: JSON.stringify({ mensaje: texto })
+        })
+        .then(res => res.json())
+        .then(data => {
+            mensajes.innerHTML += `<div class="hongo-mensaje bot" style="background-color: #e9ecef; color: #333; margin-right: auto; border-bottom-left-radius: 0; padding: 10px 15px; border-radius: 15px; margin-bottom: 10px; max-width: 80%;">${data.respuesta}</div>`;
             mensajes.scrollTop = mensajes.scrollHeight;
-
-            const csrfToken = document.cookie.split('; ').find(row => row.startsWith('csrftoken'))?.split('=')[1];
-
-            fetch("/soporte/api/chat/", {
-                method: "POST",
-                headers: {"Content-Type": "application/json", "X-CSRFToken": csrfToken},
-                body: JSON.stringify({ mensaje: texto })
-            })
-            .then(res => res.json())
-            .then(data => {
-                mensajes.innerHTML += `<div class="hongo-mensaje bot" style="background-color: #e9ecef; color: #333; margin-right: auto; border-bottom-left-radius: 0; padding: 10px 15px; border-radius: 15px; margin-bottom: 10px; max-width: 80%;">${data.respuesta}</div>`;
-                mensajes.scrollTop = mensajes.scrollHeight;
-            })
-            .catch(() => {
-                mensajes.innerHTML += `<div class="hongo-mensaje bot" style="background-color: #e9ecef; color: #333;">Error de conexión.</div>`;
-            });
+        })
+        .catch(() => {
+            mensajes.innerHTML += `<div class="hongo-mensaje bot" style="background-color: #e9ecef; color: #333;">Error de conexión.</div>`;
         });
     });
-    </script>
+});
+</script>
 
 
 
