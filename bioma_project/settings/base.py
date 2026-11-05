@@ -174,3 +174,6 @@ BRAND_COLOR_FONDO = "#FFFFFF"
 
 # Hugging Face
 HF_TOKEN = config("HF_TOKEN", default="")
+
+# OpenRouter (IA para el chat de soporte)
+OPENROUTER_API_KEY = config("OPENROUTER_API_KEY", default="")
