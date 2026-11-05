@@ -7,6 +7,8 @@ class Categoria(TenantAwareModel):
     nombre = models.CharField(max_length=120)
     slug = models.SlugField()
     activa = models.BooleanField(default=True)
+    imagen = models.ImageField(upload_to="categorias/", blank=True, null=True,
+                               help_text="Imagen que se muestra en el listado (opcional).")
 
     class Meta:
         unique_together = ("tenant", "slug")
@@ -23,8 +25,10 @@ class Producto(TenantAwareModel):
     descripcion = models.TextField(blank=True)
     precio = models.DecimalField(max_digits=12, decimal_places=2)
     marca = models.CharField(max_length=100, blank=True)
-    stock = models.PositiveIntegerField(default=0)  # RF-12: inventario
-    video_url = models.URLField(blank=True, help_text="Video demostrativo embebible (RF-11)")
+    stock = models.PositiveIntegerField(default=0)
+    video_url = models.URLField(blank=True, help_text="Video demostrativo embebible")
+    video_titulo = models.CharField(max_length=200, blank=True, help_text="Título que aparece sobre el video")
+    video_descripcion = models.TextField(blank=True, help_text="Descripción breve del video")
     activo = models.BooleanField(default=True)
     creado_en = models.DateTimeField(auto_now_add=True)
 
@@ -43,14 +47,37 @@ class Producto(TenantAwareModel):
         return self.activo and self.stock > 0
 
     @property
+    def get_video_embed(self):
+        if not self.video_url:
+            return ""
+        url = self.video_url.strip()
+        vid = ""
+        
+        if "youtube.com/watch" in url:
+            vid = url.split("v=")[-1].split("&")[0]
+        elif "youtu.be/" in url:
+            vid = url.split("youtu.be/")[-1].split("?")[0]
+        elif "youtube.com/embed/" in url:
+            vid = url.split("embed/")[-1].split("?")[0]
+            
+        if vid:
+            # Usar youtube-nocookie y añadir origin para evitar el error 153
+            return f"https://www.youtube-nocookie.com/embed/{vid}?origin=https://bioma.onrender.com"
+            
+        # Vimeo
+        if "vimeo.com/" in url and "player.vimeo.com" not in url:
+            vid = url.split("vimeo.com/")[-1].split("?")[0]
+            return f"https://player.vimeo.com/video/{vid}"
+            
+        return url
+    @property
     def calificacion_promedio(self):
         agg = self.resenas.filter(aprobada=True).aggregate(models.Avg("puntuacion"))
         return round(agg["puntuacion__avg"] or 0, 1)
 
-
 class ProductoImagen(models.Model):
     producto = models.ForeignKey(Producto, on_delete=models.CASCADE, related_name="imagenes")
-    imagen = models.ImageField(upload_to="productos/")
+    imagen = models.ImageField(upload_to="productos/", max_length=255)
     orden = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -87,6 +114,6 @@ class Resena(models.Model):
     usuario = models.ForeignKey("accounts.User", on_delete=models.CASCADE, related_name="resenas")
     puntuacion = models.PositiveSmallIntegerField()
     comentario = models.TextField(blank=True)
-    foto = models.ImageField(upload_to="resenas/", blank=True, null=True)
+    foto = models.ImageField(upload_to="resenas/", blank=True, null=True, max_length=255)
     aprobada = models.BooleanField(default=False)
     creado_en = models.DateTimeField(auto_now_add=True)

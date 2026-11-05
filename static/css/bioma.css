@@ -52,3 +52,417 @@ body {
 .bioma-footer { color: var(--bioma-verde-selva); font-size: .9rem; }
 
 .precio { color: var(--bioma-verde-selva); font-weight: 700; }
+
+/* --- FONDO PARA PARTÍCULAS --- */
+body {
+    background-color: #f4f7f6; /* Fondo verde muy claro */
+}
+/* Asegurar que el canvas esté detrás del contenido */
+#bg-particles {
+    z-index: -1;
+    opacity: 0.8;
+}
+/* Hacer que el main sea transparente para ver el fondo */
+main {
+    background: transparent !important;
+}
+/* --- PARTÍCULAS Y FONDO PROFESIONAL --- */
+html, body {
+    background-color: #f8f9fa !important; /* Color de respaldo */
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+}
+#bg-particles {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.6;
+}
+#main-content {
+    position: relative;
+    z-index: 1;
+    background: rgba(255, 255, 255, 0.85); /* Glassmorphism */
+    backdrop-filter: blur(5px);
+    min-height: 100vh;
+}
+/* --- ESTILO PREMIUM PARA LA BARRA LATERAL (CATEGORIAS) --- */
+.sidebar-categorias {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    border: 1px solid rgba(0,0,0,0.05);
+}
+.sidebar-categorias h5 {
+    color: #20371A;
+    font-weight: 700;
+    border-bottom: 2px solid #e9ecef;
+    padding-bottom: 10px;
+}
+.sidebar-categorias a {
+    color: #4A6B41 !important;
+    text-decoration: none;
+    font-weight: 500;
+    display: block;
+    padding: 8px 12px;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+.sidebar-categorias a:hover, .sidebar-categorias a.active {
+    background: #20371A;
+    color: #ffffff !important;
+}
+
+/* --- ESTILO PREMIUM PARA EL CHAT DE AYUDA --- */
+.card-chat {
+    background: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(15px);
+    border-radius: 15px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(0,0,0,0.05);
+}
+.chat-messages {
+    background: rgba(248, 249, 250, 0.7);
+    border-radius: 10px;
+    border: 1px solid #e9ecef;
+}
+/* --- HONGO FLOTANTE (CHAT WIDGET) --- */
+#hongo-flotante {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 70px;
+    height: 70px;
+    background-color: #f8f9fa;
+    border-radius: 50%;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    cursor: pointer;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: flotar 3s ease-in-out infinite;
+}
+
+#hongo-flotante:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+}
+
+@keyframes flotar {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0); }
+}
+
+/* Ventana de chat flotante */
+#hongo-ventana {
+    position: fixed;
+    bottom: 110px;
+    right: 30px;
+    width: 350px;
+    height: 450px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(15px);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    z-index: 999;
+    display: none; /* Oculto por defecto */
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(0,0,0,0.1);
+}
+
+#hongo-ventana.activo {
+    display: flex;
+}
+
+.hongo-header {
+    background-color: #20371A;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.hongo-mensajes {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    background: #f4f7f6;
+}
+
+.hongo-mensaje {
+    margin-bottom: 10px;
+    padding: 10px 15px;
+    border-radius: 15px;
+    max-width: 80%;
+    font-size: 0.9rem;
+}
+
+.hongo-mensaje.usuario {
+    background-color: #20371A;
+    color: white;
+    margin-left: auto;
+    border-bottom-right-radius: 0;
+}
+
+.hongo-mensaje.bot {
+    background-color: #e9ecef;
+    color: #333;
+    margin-right: auto;
+    border-bottom-left-radius: 0;
+}
+
+.hongo-input-container {
+    display: flex;
+    padding: 10px;
+    background: white;
+    border-top: 1px solid #ddd;
+}
+
+.hongo-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    padding: 10px;
+    font-size: 0.9rem;
+    background: #f1f3f5;
+    border-radius: 20px;
+}
+
+.hongo-btn-enviar {
+    background-color: #20371A;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    margin-left: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+/* --- FONDO DE PARTÍCULAS (Ahora sí se verán) --- */
+#bg-particles {
+    position: fixed !important;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    z-index: 0 !important; /* Capa base */
+    pointer-events: none;
+    opacity: 0.8;
+}
+
+/* Hacemos que el body sea transparente para ver el canvas de fondo */
+body, html {
+    background-color: #f8f9fa !important; 
+    background-image: none !important;
+}
+
+/* QUITAMOS EL FONDO BLANCO */
+    min-height: 100vh;
+}/* --- HONGO FLOTANTE --- */
+#hongo-flotante {
+    position: fixed !important;
+    bottom: 30px;
+    right: 30px;
+    width: 80px;
+    height: 80px;
+    background-color: transparent !important;
+    cursor: grab;
+    z-index: 9999 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 60px;
+    touch-action: none;
+    user-select: none;
+    transition: transform 0.1s;
+}
+
+#hongo-flotante:active {
+    cursor: grabbing;
+    transform: scale(1.1);
+}
+
+#hongo-flotante.animar {
+    animation: flotar 3s ease-in-out infinite;
+}
+
+@keyframes flotar {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0); }
+}
+
+/* --- VENTANA DE CHAT (Flotante y dinámica) --- */
+#hongo-ventana {
+    position: fixed;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(15px);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    z-index: 10000;
+    display: none;
+    flex-direction: column;
+    width: 350px;
+    height: 450px;
+    border: 1px solid rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+/* --- PARTÍCULAS NÍTIDAS Y VISIBLES --- */
+#bg-particles {
+    position: fixed !important;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    z-index: 0 !important;
+    pointer-events: none;
+    opacity: 1 !important; /* Máxima visibilidad */
+}
+
+/* Quitar cualquier desenfoque del contenedor principal */
+#main-content {
+    position: relative;
+    z-index: 1;
+    background: transparent !important;
+    backdrop-filter: none !important; /* Quitar el blur */
+    -webkit-backdrop-filter: none !important;
+}
+
+/* Hacer que las tarjetas de producto tengan fondo blanco sólido para contraste */
+.card, .card-producto {
+    background-color: #ffffff !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08) !important;
+    border: 1px solid #eaeaea !important;
+}
+
+/* --- ESTILO PARA EL ZOOM DE IMÁGENES --- */
+.zoom-trigger {
+    display: block;
+    cursor: zoom-in;
+    transition: transform 0.2s;
+}
+.zoom-trigger:hover {
+    transform: scale(1.02);
+}
+/* Si el navegador lo soporta, el fondo de la pestaña nueva será oscuro */
+@media (prefers-color-scheme: dark) {
+    html {
+        background-color: #121212;
+    }
+}
+
+/* --- ESTANDARIZACIÓN DE TARJETAS DE PRODUCTO --- */
+.card-producto {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.card-producto:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+/* Forzar que todas las imágenes de las tarjetas tengan el mismo tamaño */
+.card-producto .card-img-top {
+    height: 220px !important; /* Altura fija para todas */
+    width: 100%;
+    object-fit: cover; /* Recorta la imagen para llenar el espacio */
+    object-position: center;
+}
+
+/* Ajustar el cuerpo de la tarjeta para que ocupe todo el alto disponible */
+.card-producto .card-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 120px;
+}
+
+/* Estilo para el botón de la tarjeta */
+.card-producto .btn {
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 8px 16px;
+}
+
+/* Si el contenedor principal de productos necesita ajuste de columnas */
+#home-products .col-md-4 {
+    margin-bottom: 20px;
+}
+
+/* --- ESTILOS PARA E-COMMERCE --- */
+.card-producto {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 12px;
+    overflow: hidden;
+}
+.card-producto:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+.card-categoria {
+    transition: all 0.3s ease;
+    background: #ffffff;
+}
+.card-categoria:hover {
+    background: #f4f7f6;
+    transform: translateY(-3px);
+}
+.btn-bioma {
+    background-color: #20371A;
+    color: white;
+    border-radius: 30px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+.btn-bioma:hover {
+    background-color: #4A6B41;
+    color: white;
+}
+
+/* --- TOQUES ULTRA PREMIUM (HOME) --- */
+.hero-section {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 20px;
+    padding: 50px 30px;
+}
+
+.card-categoria {
+    transition: all 0.3s ease;
+    background: #ffffff;
+    border: 1px solid #f0f0f0;
+}
+.card-categoria:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(32, 55, 26, 0.15) !important;
+    border-color: #20371A;
+}
+
+.card-producto {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 12px;
+    overflow: hidden;
+}
+.card-producto:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(32, 55, 26, 0.12) !important;
+}
+.card-producto .card-img-top {
+    transition: transform 0.5s ease;
+}
+.card-producto:hover .card-img-top {
+    transform: scale(1.05);
+}

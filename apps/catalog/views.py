@@ -4,15 +4,22 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.views.decorators.http import require_POST
 from .models import Producto, Categoria, ListaDeseos
+from .forms import ResenaForm
 from . import services
 
 
 def home(request):
+    from .models import Categoria
     productos = Producto.objects.filter(
         tenant=request.tenant, activo=True
     ).select_related("categoria")[:12] if request.tenant else Producto.objects.none()
     recomendados = services.recomendados_para_usuario(request)
-    return render(request, "catalog/home.html", {"productos": productos, "recomendados": recomendados})
+    categorias = Categoria.objects.filter(tenant=request.tenant, activa=True)[:4] if request.tenant else Categoria.objects.none()
+    return render(request, "catalog/home.html", {
+        "productos": productos, 
+        "recomendados": recomendados,
+        "categorias": categorias
+    })
 
 
 @login_required
@@ -59,9 +66,17 @@ def producto_lista(request):
 
 def producto_detalle(request, slug):
     producto = get_object_or_404(Producto, tenant=request.tenant, slug=slug, activo=True)
+    
+    # 1. Intentar buscar productos de la misma categoría
     relacionados = Producto.objects.filter(
         tenant=request.tenant, categoria=producto.categoria, activo=True
     ).exclude(pk=producto.pk)[:4]
+    
+    # 2. Si no hay suficientes en la misma categoría, rellenar con otros productos de la tienda
+    if len(relacionados) < 4:
+        otros = Producto.objects.filter(tenant=request.tenant, activo=True).exclude(pk=producto.pk).exclude(id__in=[r.id for r in relacionados])[:4 - len(relacionados)]
+        relacionados = list(relacionados) + list(otros)
+
     en_deseos = (
         request.user.is_authenticated
         and ListaDeseos.objects.filter(usuario=request.user, producto=producto).exists()
@@ -69,3 +84,22 @@ def producto_detalle(request, slug):
     return render(request, "catalog/producto_detalle.html", {
         "producto": producto, "relacionados": relacionados, "en_deseos": en_deseos,
     })
+
+
+def crear_resena(request, slug):
+    producto = get_object_or_404(Producto, tenant=request.tenant, slug=slug, activo=True)
+    if producto.resenas.filter(usuario=request.user).exists():
+        messages.warning(request, "Ya dejaste una reseña para este producto.")
+        return redirect(producto.get_absolute_url())
+    form = ResenaForm(request.POST, request.FILES)
+    if form.is_valid():
+        resena = form.save(commit=False)
+        resena.producto = producto
+        resena.usuario = request.user
+        # Si el usuario es staff, se aprueba automáticamente
+        resena.aprobada = request.user.is_staff
+        resena.save()
+        messages.success(request, "¡Gracias! Tu reseña será revisada antes de publicarse." if not request.user.is_staff else "¡Reseña publicada!")
+    else:
+        messages.error(request, "Revisa los datos de tu reseña.")
+    return redirect(producto.get_absolute_url())

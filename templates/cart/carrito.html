@@ -16,7 +16,7 @@
           <button class="btn btn-sm btn-bioma-outline ms-1">Actualizar</button>
         </form>
       </td>
-      <td>${{ item.subtotal|floatformat:0 }}</td>
+      <td>${{ item.total_precio|floatformat:0 }}</td>
       <td>
         <form method="post" action="{% url 'cart:eliminar' item.producto.id %}">
           {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Quitar</button>

@@ -3,7 +3,14 @@
 <div class="text-center py-5">
   <h3>Pedido #{{ pedido.id }}</h3>
   <p>Estado: <strong>{{ pedido.get_estado_display }}</strong></p>
-  <p>El estado final se confirma automáticamente vía webhook de Wompi. Revisa "Mis pedidos" en unos segundos si aún aparece pendiente.</p>
-  <a href="{% url 'orders:mis_pedidos' %}" class="btn btn-bioma">Mis pedidos</a>
+  {% if pedido.estado == "pendiente_pago" %}
+    <p>Tu pago aun no esta confirmado. Si ya aprobaste la notificacion en Nequi, espera unos segundos y revisa "Mis pedidos"; de lo contrario puedes intentarlo de nuevo.</p>
+    <a href="{% url 'payments:iniciar' pedido.id %}" class="btn btn-bioma">Volver a pagar</a>
+  {% elif pedido.estado == "cancelado" %}
+    <p>Este pedido fue cancelado.</p>
+  {% else %}
+    <p>Pago confirmado con Nequi. Gracias por tu compra.</p>
+  {% endif %}
+  <a href="{% url 'orders:mis_pedidos' %}" class="btn btn-outline-secondary">Mis pedidos</a>
 </div>
 {% endblock %}

@@ -1,40 +1,45 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="row">
-  <div class="col-md-3">
-    <h6>Categorías</h6>
-    <ul class="list-unstyled">
-      <li><a href="{% url 'catalog:producto_lista' %}">Todas</a></li>
-      {% for c in categorias %}
-        <li><a href="?categoria={{ c.slug }}">{{ c.nombre }}</a></li>
-      {% endfor %}
-    </ul>
+<div class="row mt-3">
+  <!-- Barra Lateral -->
+  <div class="col-md-3 mb-4">
+    <div class="sidebar-categorias">
+      <h5 class="mb-3">Categorías</h5>
+      <div class="list-group list-group-flush bg-transparent">
+        <a href="{% url 'catalog:producto_lista' %}" class="mb-1">Todas</a>
+        {% for cat in categorias %}
+          <a href="?categoria={{ cat.slug }}" class="mb-1 {% if request.GET.categoria == cat.slug %}active{% endif %}">{{ cat.nombre }}</a>
+        {% endfor %}
+      </div>
+    </div>
   </div>
+
+  <!-- Grilla de Productos -->
   <div class="col-md-9">
     <div class="row g-4">
       {% for producto in page_obj %}
-        <div class="col-6 col-md-4">
-          <div class="card card-producto h-100">
-            {% if producto.imagenes.first %}
-              <img src="{{ producto.imagenes.first.imagen.url }}" class="card-img-top" alt="{{ producto.nombre }}">
-            {% endif %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card card-producto h-100 border-0 shadow-sm">
+            {% with producto.imagenes.first as img %}
+              {% if img %}
+                <img src="{{ img.imagen.url }}" class="card-img-top" style="height: 200px; object-fit: cover;" alt="{{ producto.nombre }}">
+              {% else %}
+                <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px; border-radius: 8px 8px 0 0;">
+                  <span class="text-muted">Sin imagen</span>
+                </div>
+              {% endif %}
+            {% endwith %}
             <div class="card-body">
-              <h6>{{ producto.nombre }}</h6>
-              <p class="precio">${{ producto.precio|floatformat:0 }}</p>
-              <a href="{{ producto.get_absolute_url }}" class="btn btn-bioma-outline btn-sm">Ver</a>
+              <h5 class="card-title fw-bold" style="color: #20371A;">{{ producto.nombre }}</h5>
+              <p class="precio text-success fs-5 fw-bold">${{ producto.precio|floatformat:0 }}</p>
+              <a href="{{ producto.get_absolute_url }}" class="btn btn-bioma w-100">Ver producto</a>
             </div>
           </div>
         </div>
       {% empty %}
-        <p>No se encontraron productos.</p>
+        <div class="col-12"><p class="text-muted text-center py-5">No hay productos en esta categoría.</p></div>
       {% endfor %}
     </div>
-    <nav class="mt-4">
-      <ul class="pagination">
-        {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a></li>{% endif %}
-        {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a></li>{% endif %}
-      </ul>
-    </nav>
   </div>
 </div>
 {% endblock %}

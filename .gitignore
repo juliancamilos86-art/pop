@@ -7,3 +7,6 @@ db.sqlite3
 __pycache__/
 *.pyc
 codigo_bioma.txt
+.pytest_cache/
+
+.env

@@ -15,10 +15,10 @@ Multi-tenant por fila (una tienda = un `Tenant`, resuelto por dominio).
   manualmente en su panel, nunca quedan en el archivo que subes a git.
 - `settings/production.py` fuerza HTTPS, cookies seguras (`Secure`,
   `HttpOnly` vía Django por defecto), HSTS y `CSRF_TRUSTED_ORIGINS` explícito.
-- Contraseñas de tarjeta: BIOMA **nunca** las toca. El Widget de Wompi corre
+- Contraseñas de tarjeta: BIOMA **nunca** las toca. El flujo de Nequi push (el cliente aprueba en su app)
   en un iframe de Wompi (certificado PCI-DSS) — tu servidor solo recibe un
   webhook con el resultado (`APPROVED`/`DECLINED`), firmado con
-  `WOMPI_INTEGRITY_SECRET`.
+  `NEQUI_*`.
 - Contraseñas de usuarios: hasheadas por Django (PBKDF2 + salt) automáticamente.
 
 ## Qué incluye esta Fase 1 (probado y funcionando)
@@ -38,7 +38,7 @@ Multi-tenant por fila (una tienda = un `Tenant`, resuelto por dominio).
   mínimo) y **promociones automáticas** por categoría/producto (RF-21 a RF-24).
 - Carrito en sesión, persistente (RF-25/26).
 - Checkout guiado con aplicación de cupón en vivo (RF-27/28).
-- Pagos con **Wompi** (tarjetas, PSE, Nequi) vía Widget + webhook de
+- pagos con Nequi (notificacion push en la app)
   confirmación server-to-server, reintentos de pago (RF-29 a RF-34).
 - Seguimiento de pedidos (RF-35) y **notificación automática por correo** en
   cada cambio de estado (RF-37).
@@ -93,9 +93,9 @@ opción con mejor cobertura global y documentación cuando llegues a esa fase.
 
 1. **Neon**: crea un proyecto Postgres, copia el *connection string* en modo
    "Pooled connection".
-2. **Wompi**: crea cuenta en https://comercios.wompi.co, obtén tus llaves
+2. **Wompi**: crea cuenta Nequi Conecta y solicita credenciales (sandbox o produccion)
    de **sandbox** primero (public key, private key, integrity secret, events
-   secret). Configura el webhook `https://tu-app.onrender.com/pagos/webhook/wompi/`
+   secret). Configura el webhook `https://tu-app.onrender.com/pagos/webhook/nequi/<NEQUI_WEBHOOK_TOKEN>/`
    en el panel de Wompi.
 3. **Render**: "New Web Service" → conecta este repo → Render detecta
    `render.yaml`. En la pestaña **Environment**, pega manualmente:

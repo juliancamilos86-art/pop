@@ -1,28 +1,80 @@
 {% extends "base.html" %}
 {% load static %}
 {% block content %}
-<div class="text-center py-5">
-  <img src="{% static 'img/logo-full.png' %}" alt="BIOMA" style="max-height:220px;">
-  <p class="lead mt-3">Productos naturales, cultivados con raíz.</p>
-  <a href="{% url 'catalog:producto_lista' %}" class="btn btn-bioma btn-lg mt-2">Ver catálogo</a>
+<!-- HERO SECTION (Banner Principal) -->
+<div class="row align-items-center mb-5 py-5 hero-section shadow-sm">
+    <div class="col-md-6 text-center text-md-start">
+        <h1 class="display-4 fw-bold" style="color: #20371A;">Conecta con la naturaleza</h1>
+        <p class="lead text-muted mb-4">Descubre nuestra selección de hongos, tés y productos naturales cultivados con raíz y conciencia.</p>
+        <a href="{% url 'catalog:producto_lista' %}" class="btn btn-bioma btn-lg px-4">Ver catálogo completo</a>
+    </div>
+    <div class="col-md-6 text-center">
+        <img src="{% static 'img/logo-solo.png' %}" alt="BIOMA" class="img-fluid" style="max-height: 350px; opacity: 0.9;">
+    </div>
+</div>
+
+<hr class="my-5">
+
+<!-- CATEGORÍAS DESTACADAS -->
+{% if categorias %}
+<div class="row mb-5">
+    <div class="col-12 text-center mb-4">
+        <h3 class="fw-bold" style="color: #20371A;">Explora por categoría</h3>
+    </div>
+    {% for cat in categorias %}
+    <div class="col-6 col-md-3 text-center mb-4">
+        <a href="{% url 'catalog:producto_lista' %}?categoria={{ cat.slug }}" class="text-decoration-none">
+            <div class="card border-0 shadow-sm p-4 h-100 card-categoria rounded-4">
+                {% if cat.imagen %}
+                    <img src="{{ cat.imagen.url }}" alt="{{ cat.nombre }}" class="img-fluid rounded-circle mx-auto mb-3" style="width: 80px; height: 80px; object-fit: cover;">
+                {% else %}
+                    <div class="bg-success bg-opacity-10 rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px; color: #20371A;">
+                        <span class="fs-2">🍄</span>
+                    </div>
+                {% endif %}
+                <h6 class="fw-bold text-dark mb-0">{{ cat.nombre }}</h6>
+            </div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+<hr class="my-5">
+{% endif %}
+
+<!-- PRODUCTOS DESTACADOS -->
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h3 class="fw-bold" style="color: #20371A;">Productos recién llegados</h3>
+        <a href="{% url 'catalog:producto_lista' %}" class="btn btn-outline-success btn-sm">Ver todos</a>
+    </div>
 </div>
 
 <div class="row g-4">
-  {% for producto in productos %}
+    {% for producto in productos %}
     <div class="col-6 col-md-4 col-lg-3">
-      <div class="card card-producto h-100">
-        {% if producto.imagenes.first %}
-          <img src="{{ producto.imagenes.first.imagen.url }}" class="card-img-top" alt="{{ producto.nombre }}">
-        {% endif %}
-        <div class="card-body">
-          <h6 class="card-title">{{ producto.nombre }}</h6>
-          <p class="precio mb-2">${{ producto.precio|floatformat:0 }} {{ producto.tenant.moneda_default }}</p>
-          <a href="{{ producto.get_absolute_url }}" class="btn btn-bioma-outline btn-sm">Ver producto</a>
+        <div class="card card-producto h-100 border-0 shadow-sm">
+            <a href="{{ producto.get_absolute_url }}" class="d-block overflow-hidden" style="border-radius: 12px 12px 0 0;">
+                {% with producto.imagenes.first as img %}
+                    {% if img %}
+                        <img src="{{ img.imagen.url }}" class="card-img-top" alt="{{ producto.nombre }}" style="height: 220px; width: 100%; object-fit: cover;">
+                    {% else %}
+                        <div class="bg-light d-flex align-items-center justify-content-center" style="height: 220px;">
+                            <span class="text-muted">Sin imagen</span>
+                        </div>
+                    {% endif %}
+                {% endwith %}
+            </a>
+            <div class="card-body d-flex flex-column">
+                <h6 class="fw-bold text-dark mb-1">{{ producto.nombre }}</h6>
+                <p class="text-success fw-bold mb-3">${{ producto.precio|floatformat:0 }} COP</p>
+                <a href="{{ producto.get_absolute_url }}" class="btn btn-bioma mt-auto w-100">Ver producto</a>
+            </div>
         </div>
-      </div>
     </div>
-  {% empty %}
-    <p>Aún no hay productos publicados en esta tienda.</p>
-  {% endfor %}
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <p class="text-muted">No hay productos disponibles en este momento.</p>
+    </div>
+    {% endfor %}
 </div>
 {% endblock %}

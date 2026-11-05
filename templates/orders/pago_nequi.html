@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <h3 class="mb-3">Pagar pedido #{{ pedido.id }}</h3>
+    <p>Total: <strong>${{ pedido.total|floatformat:0 }} {{ pedido.moneda }}</strong></p>
+
+    {% if error_config %}
+      <div class="alert alert-warning" role="alert">{{ error_config }}</div>
+      <a href="{% url 'orders:mis_pedidos' %}" class="btn btn-outline-secondary">Mis pedidos</a>
+
+    {% elif pago %}
+      <div id="nequi-espera" class="card p-4 text-center"
+           data-url-estado="{% url 'payments:estado' pedido.id %}"
+           data-url-confirmacion="{% url 'payments:confirmacion' pedido.id %}"
+           data-restante="{{ restante }}">
+        <div class="spinner-border mx-auto mb-3" role="status"><span class="visually-hidden">Esperando aprobacion</span></div>
+        <h5>Aprueba el pago en tu app Nequi</h5>
+        <p class="text-muted mb-2">
+          Enviamos una notificacion al celular {{ pago.telefono_enmascarado }}.
+          Abre Nequi y acepta el cobro de ${{ pago.monto|floatformat:0 }}.
+        </p>
+        <p class="mb-3">Tiempo restante: <strong id="nequi-contador"></strong></p>
+        <form method="post" action="{% url 'payments:cancelar' pedido.id %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-secondary btn-sm">Cambiar numero o cancelar</button>
+        </form>
+      </div>
+      <script>
+        (function () {
+          var el = document.getElementById("nequi-espera");
+          var cont = document.getElementById("nequi-contador");
+          var restante = parseInt(el.dataset.restante, 10) || 0;
+          function formato(s) {
+            var m = Math.floor(s / 60), r = s % 60;
+            return m + ":" + (r < 10 ? "0" : "") + r;
+          }
+          cont.textContent = formato(restante);
+          setInterval(function () {
+            restante = Math.max(0, restante - 1);
+            cont.textContent = formato(restante);
+          }, 1000);
+          function consultar() {
+            fetch(el.dataset.urlEstado, {headers: {"Accept": "application/json"}, credentials: "same-origin"})
+              .then(function (r) { return r.json(); })
+              .then(function (d) {
+                if (d.estado === "APPROVED") { window.location = el.dataset.urlConfirmacion; }
+                else if (d.estado !== "PENDING") { window.location.reload(); }
+                else { restante = d.restante; }
+              })
+              .catch(function () {});
+          }
+          setInterval(consultar, 4000);
+        })();
+      </script>
+
+    {% else %}
+      {% if ultimo_pago %}
+        <div class="alert alert-warning" role="alert">
+          {% if ultimo_pago.estado == "DECLINED" %}El pago fue rechazado en Nequi.
+          {% elif ultimo_pago.estado == "EXPIRED" %}La solicitud expiro sin respuesta.
+          {% elif ultimo_pago.estado == "CANCELED" %}Cancelaste la solicitud anterior.
+          {% else %}No pudimos completar la solicitud anterior.{% endif %}
+          Puedes intentarlo de nuevo.
+        </div>
+      {% endif %}
+      <p class="text-muted">
+        Pagas desde tu app Nequi: te enviaremos una notificacion para que apruebes el cobro.
+        BIOMA no almacena claves ni datos de tu cuenta.
+      </p>
+      <form method="post" class="card p-4" novalidate>
+        {% csrf_token %}
+        <label for="telefono" class="form-label">Celular registrado en Nequi</label>
+        <input type="tel" id="telefono" name="telefono" class="form-control mb-3"
+               inputmode="numeric" pattern="3[0-9]{9}" maxlength="10" minlength="10"
+               placeholder="3001234567" autocomplete="tel-national" required>
+        <button type="submit" class="btn btn-bioma">Pagar con Nequi</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

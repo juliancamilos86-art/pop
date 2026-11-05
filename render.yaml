@@ -2,7 +2,7 @@ services:
   - type: web
     name: bioma
     runtime: python
-    plan: starter
+    plan: free
     buildCommand: "./build.sh"
     startCommand: "gunicorn bioma_project.wsgi:application"
     envVars:
@@ -18,15 +18,21 @@ services:
         sync: false        # connection string de Neon, pegada solo en Render
       - key: DB_SSL_REQUIRE
         value: "True"
-      - key: WOMPI_ENV
-        value: "sandbox"
-      - key: WOMPI_PUBLIC_KEY
+      - key: NEQUI_MODE
+        value: "disabled"
+      - key: NEQUI_CLIENT_ID
         sync: false
-      - key: WOMPI_PRIVATE_KEY
+      - key: NEQUI_CLIENT_SECRET
         sync: false
-      - key: WOMPI_INTEGRITY_SECRET
+      - key: NEQUI_API_KEY
         sync: false
-      - key: WOMPI_EVENTS_SECRET
+      - key: NEQUI_CODE
+        sync: false
+      - key: NEQUI_AUTH_URI
+        sync: false
+      - key: NEQUI_API_BASE_PATH
+        sync: false
+      - key: NEQUI_WEBHOOK_TOKEN
         sync: false
       - key: CLOUDINARY_URL
         sync: false

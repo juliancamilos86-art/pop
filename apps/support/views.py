@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from .services import obtener_respuesta_ia
 from django.views.decorators.http import require_POST
 from django.http import JsonResponse
 from .models import Conversacion, Mensaje
@@ -26,7 +27,7 @@ def enviar_mensaje(request):
     if texto:
         Mensaje.objects.create(conversacion=conversacion, origen=Mensaje.Origen.USUARIO, texto=texto)
         if not conversacion.escalada_a_humano:
-            respuesta = bot.responder(request.tenant, texto)
+            respuesta = obtener_respuesta_ia(texto)
             Mensaje.objects.create(conversacion=conversacion, origen=Mensaje.Origen.BOT, texto=respuesta)
     return redirect("support:chat")
 
@@ -42,3 +43,21 @@ def escalar_a_humano(request):
         texto="Un agente de soporte revisará tu caso y te responderá aquí lo antes posible.",
     )
     return redirect("support:chat")
+
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from .services import obtener_respuesta_ia
+import json
+
+@csrf_exempt
+def api_chat(request):
+    if request.method == "POST":
+        try:
+            data = json.loads(request.body)
+            mensaje = data.get("mensaje", "")
+            if mensaje:
+                respuesta = obtener_respuesta_ia(mensaje)
+                return JsonResponse({"respuesta": respuesta})
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=400)
+    return JsonResponse({"error": "Método no permitido"}, status=405)

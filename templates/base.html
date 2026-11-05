@@ -1,106 +1,266 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
-{% load i18n %}
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{% block title %}{{ tenant.nombre|default:"BIOMA" }}{% endblock %}</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="{% load static %}{% static 'css/bioma.css' %}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIOMA - Productos Naturales</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- CSS Personalizado -->
+    <link rel="stylesheet" href="{% static 'css/bioma.css' %}">
 </head>
 <body>
-<nav class="navbar navbar-expand-lg bioma-navbar">
-  <div class="container">
-    <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'catalog:home' %}">
-      <img src="{% static 'img/logo-solo.png' %}" alt="BIOMA" height="42">
-      <span class="brand-word">{{ tenant.nombre|default:"BIOMA" }}</span>
-    </a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="nav">
-      <form class="d-flex mx-auto my-2 my-lg-0" method="get" action="{% url 'catalog:producto_lista' %}" style="max-width:420px;width:100%;">
-        <input class="form-control" type="search" name="q" placeholder="Buscar productos..." value="{{ q }}">
-        <button class="btn btn-bioma ms-2" type="submit">Buscar</button>
-      </form>
-      <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
-        <li class="nav-item">
-          <a class="nav-link" href="{% url 'support:chat' %}">💬 Ayuda</a>
-        </li>
-        {% if user.is_authenticated %}
-        <li class="nav-item"><a class="nav-link" href="{% url 'catalog:lista_deseos' %}">♡ Deseos</a></li>
-        {% endif %}
-        <li class="nav-item">
-          <a class="nav-link" href="{% url 'cart:ver_carrito' %}">
-            🛒 Carrito <span class="badge bioma-badge">{{ carrito_actual|length }}</span>
-          </a>
-        </li>
-        {% if user.is_authenticated %}
-          <li class="nav-item"><a class="nav-link" href="{% url 'accounts:perfil' %}">{{ user.first_name|default:user.username }}</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'orders:mis_pedidos' %}">Mis pedidos</a></li>
-          <li class="nav-item">
-            <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
-              <button class="btn btn-link nav-link p-0" type="submit">Salir</button>
-            </form>
-          </li>
-        {% else %}
-          <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Iniciar sesión</a></li>
-          <li class="nav-item"><a class="btn btn-bioma-outline" href="{% url 'accounts:registro' %}">Crear cuenta</a></li>
-        {% endif %}
-        <li class="nav-item">
-          <form action="{% url 'set_language' %}" method="post" class="d-flex">
-            {% csrf_token %}
-            <input name="next" type="hidden" value="{{ request.path }}">
-            <select name="language" class="form-select form-select-sm" onchange="this.form.submit()">
-              {% get_current_language as LANGUAGE_CODE %}
-              <option value="es" {% if LANGUAGE_CODE == "es" %}selected{% endif %}>ES</option>
-              <option value="en" {% if LANGUAGE_CODE == "en" %}selected{% endif %}>EN</option>
-            </select>
-          </form>
-        </li>
-      </ul>
+
+    <!-- FONDO DE PARTÍCULAS -->
+    <canvas id="bg-particles"></canvas>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div id="main-content">
+        <!-- NAVBAR -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom py-3">
+            <div class="container d-flex align-items-center">
+                <a class="navbar-brand d-flex align-items-center me-4" href="{% url 'catalog:home' %}">
+    <img src="{% static 'img/logo-solo.png' %}" alt="BIOMA Logo" style="height: 75px; width: auto; margin-right: 10px;">
+    <span style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-weight: 800; font-size: 2.2rem; color: #20371A; letter-spacing: 3px; line-height: 1;">BIOMA</span>
+</a>
+                
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <form class="d-flex mx-auto" role="search" action="{% url 'catalog:producto_lista' %}" method="get">
+                        <input class="form-control me-2" type="search" name="q" placeholder="Buscar productos..." aria-label="Search">
+                        <button class="btn btn-bioma" type="submit">Buscar</button>
+                    </form>
+
+                    <ul class="navbar-nav ms-auto align-items-center">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'catalog:lista_deseos' %}">♡ Deseos</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'cart:ver_carrito' %}">🛒 Carrito <span class="badge bg-dark">{{ cart|length }}</span></a>
+                        </li>
+                        {% if user.is_authenticated %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'accounts:perfil' %}">{{ user.username }}</a>
+                            </li>
+                            <li class="nav-item">
+                                <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+    {% csrf_token %}
+    <button type="submit" class="nav-link btn btn-link text-decoration-none" style="color: #6c757d;">Salir</button>
+</form>
+                            </li>
+                        {% else %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'accounts:login' %}">Iniciar sesión</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-outline-dark ms-2" href="{% url 'accounts:registro' %}">Crear cuenta</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- MENSAJES (Alertas) -->
+        <div class="container mt-3">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <!-- BLOQUE DE CONTENIDO -->
+        <main class="container py-4">
+            {% block content %}
+            {% endblock %}
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="text-center py-4 mt-5 text-muted">
+    <p class="mb-2">&copy; 2026 BIOMA · Hecho con raíces 🌱</p>
+    <div class="d-flex justify-content-center gap-3">
+        <a href="{% url 'catalog:privacidad' %}" class="text-decoration-none text-muted">Política de privacidad</a>
+        <span>·</span>
+        <a href="{% url 'catalog:terminos' %}" class="text-decoration-none text-muted">Términos y condiciones</a>
     </div>
-  </div>
-</nav>
-
-<main class="container my-4">
-  {% for message in messages %}
-    <div class="alert alert-success">{{ message }}</div>
-  {% endfor %}
-  {% block content %}{% endblock %}
-</main>
-
-<footer class="bioma-footer text-center py-4 mt-5">
-  <p class="mb-1">&copy; {% now "Y" %} {{ tenant.nombre|default:"BIOMA" }} · Hecho con raíces 🌱</p>
-  <p class="mb-0">
-    <a href="{% url 'privacidad' %}" class="text-decoration-none">Política de privacidad</a> ·
-    <a href="{% url 'terminos' %}" class="text-decoration-none">Términos y condiciones</a>
-  </p>
 </footer>
+    </div>
 
-<!-- RF-43/44: banner de consentimiento de cookies -->
-<div id="bioma-cookie-banner" class="d-none position-fixed bottom-0 start-0 end-0 p-3" style="background:#20371A; color:#fff; z-index:1050;">
-  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
-    <span>Usamos cookies esenciales para el carrito y la sesión, y cookies analíticas opcionales.
-      <a href="{% url 'privacidad' %}" class="text-white">Más información</a>.</span>
-    <div>
-      <button class="btn btn-sm btn-light me-2" onclick="biomaCookies('rechazadas')">Solo esenciales</button>
-      <button class="btn btn-sm btn-bioma" style="background:#fff;color:#20371A;" onclick="biomaCookies('aceptadas')">Aceptar todas</button>
+    <!-- HONGO FLOTANTE -->
+    <div id="hongo-flotante" class="animar">🍄</div>
+
+    <div id="hongo-ventana">
+        <div class="hongo-header">Guía de BIOMA 🍄</div>
+        <div class="hongo-mensajes" id="hongo-mensajes">
+            <div class="hongo-mensaje bot">Hola, soy el guía de BIOMA. ¿En qué puedo ayudarte hoy?</div>
+        </div>
+        <div class="hongo-input-container">
+            <input type="text" class="hongo-input" id="hongo-input" placeholder="Escribe tu mensaje...">
+            <button class="hongo-btn-enviar" id="hongo-btn-enviar">➤</button>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Script de Partículas -->
+    <script src="{% static 'js/particles.js' %}"></script>
+
+    <!-- Script del Hongo Arrastrable -->
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const hongo = document.getElementById("hongo-flotante");
+        const ventana = document.getElementById("hongo-ventana");
+        
+        let isDragging = false;
+        let hasMoved = false;
+        let offsetX, offsetY;
+
+        hongo.addEventListener("mousedown", startDrag);
+        hongo.addEventListener("touchstart", startDrag, {passive: false});
+
+        function startDrag(e) {
+            if (e.type === "touchstart") e.preventDefault();
+            isDragging = true;
+            hasMoved = false;
+            hongo.classList.remove("animar");
+
+            const rect = hongo.getBoundingClientRect();
+            const clientX = e.type === "touchstart" ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type === "touchstart" ? e.touches[0].clientY : e.clientY;
+            
+            offsetX = clientX - rect.left;
+            offsetY = clientY - rect.top;
+
+            document.addEventListener("mousemove", onDrag);
+            document.addEventListener("touchmove", onDrag, {passive: false});
+            document.addEventListener("mouseup", stopDrag);
+            document.addEventListener("touchend", stopDrag);
+        }
+
+        function onDrag(e) {
+            if (!isDragging) return;
+            hasMoved = true;
+
+            const clientX = e.type === "touchmove" ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type === "touchmove" ? e.touches[0].clientY : e.clientY;
+
+            hongo.style.left = (clientX - offsetX) + "px";
+            hongo.style.top = (clientY - offsetY) + "px";
+            hongo.style.bottom = "auto";
+            hongo.style.right = "auto";
+            
+            if (ventana.style.display === "flex") {
+                posicionarVentana(clientX, clientY);
+            }
+        }
+
+        function stopDrag() {
+            if (!isDragging) return;
+            isDragging = false;
+
+            document.removeEventListener("mousemove", onDrag);
+            document.removeEventListener("touchmove", onDrag);
+            document.removeEventListener("mouseup", stopDrag);
+            document.removeEventListener("touchend", stopDrag);
+
+            if (!hasMoved) {
+                if (ventana.style.display === "flex") {
+                    ventana.style.display = "none";
+                } else {
+                    ventana.style.display = "flex";
+                    const rect = hongo.getBoundingClientRect();
+                    posicionarVentana(rect.left, rect.top);
+                }
+            }
+            hongo.classList.add("animar");
+        }
+
+        function posicionarVentana(x, y) {
+            let posX = x - 150;
+            let posY = y - 460;
+
+            if (posX < 10) posX = 10;
+            if (posX + 350 > window.innerWidth) posX = window.innerWidth - 360;
+            if (posY < 10) posY = y + 90;
+
+            ventana.style.left = posX + "px";
+            ventana.style.top = posY + "px";
+            ventana.style.bottom = "auto";
+            ventana.style.right = "auto";
+        }
+
+        document.getElementById("hongo-btn-enviar").addEventListener("click", function() {
+            const input = document.getElementById("hongo-input");
+            const texto = input.value.trim();
+            if (!texto) return;
+
+            const mensajes = document.getElementById("hongo-mensajes");
+            mensajes.innerHTML += `<div class="hongo-mensaje usuario" style="background-color: #20371A; color: white; margin-left: auto; border-bottom-right-radius: 0; padding: 10px 15px; border-radius: 15px; margin-bottom: 10px; max-width: 80%;">${texto}</div>`;
+            input.value = "";
+            mensajes.scrollTop = mensajes.scrollHeight;
+
+            const csrfToken = document.cookie.split('; ').find(row => row.startsWith('csrftoken'))?.split('=')[1];
+
+            fetch("/soporte/api/chat/", {
+                method: "POST",
+                headers: {"Content-Type": "application/json", "X-CSRFToken": csrfToken},
+                body: JSON.stringify({ mensaje: texto })
+            })
+            .then(res => res.json())
+            .then(data => {
+                mensajes.innerHTML += `<div class="hongo-mensaje bot" style="background-color: #e9ecef; color: #333; margin-right: auto; border-bottom-left-radius: 0; padding: 10px 15px; border-radius: 15px; margin-bottom: 10px; max-width: 80%;">${data.respuesta}</div>`;
+                mensajes.scrollTop = mensajes.scrollHeight;
+            })
+            .catch(() => {
+                mensajes.innerHTML += `<div class="hongo-mensaje bot" style="background-color: #e9ecef; color: #333;">Error de conexión.</div>`;
+            });
+        });
+    });
+    </script>
+
+
+
+<!-- MODAL BOOTSTRAP PARA ZOOM DE IMAGEN -->
+<div class="modal fade" id="imageZoomModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content bg-transparent border-0">
+      <div class="modal-body text-center p-0 position-relative">
+        <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Cerrar" style="z-index: 10;"></button>
+        <img id="zoomedImage" src="" class="img-fluid rounded shadow-lg" style="max-height: 90vh;">
+      </div>
     </div>
   </div>
 </div>
+
 <script>
-function biomaCookies(valor) {
-  document.cookie = "bioma_consentimiento_cookies=" + valor + ";path=/;max-age=" + (60*60*24*365);
-  document.getElementById("bioma-cookie-banner").classList.add("d-none");
-}
-document.addEventListener("DOMContentLoaded", function () {
-  if (!document.cookie.includes("bioma_consentimiento_cookies=")) {
-    document.getElementById("bioma-cookie-banner").classList.remove("d-none");
-  }
+document.addEventListener("DOMContentLoaded", function() {
+    var modalElement = document.getElementById('imageZoomModal');
+    var zoomedImage = document.getElementById('zoomedImage');
+    
+    // Si el modal existe
+    if (modalElement) {
+        var imageModal = new bootstrap.Modal(modalElement);
+        
+        // Buscar todas las imágenes que tengan el atributo data-zoom
+        document.querySelectorAll('[data-zoom]').forEach(function(img) {
+            img.style.cursor = 'zoom-in';
+            img.addEventListener('click', function(e) {
+                e.preventDefault(); // Evita que el enlace se abra
+                zoomedImage.src = this.getAttribute('data-zoom') || this.src;
+                imageModal.show(); // Abre el modal de Bootstrap
+            });
+        });
+    }
 });
 </script>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

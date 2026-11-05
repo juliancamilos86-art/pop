@@ -153,16 +153,24 @@ LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "catalog:home"
 LOGOUT_REDIRECT_URL = "catalog:home"
 
-# ---- Wompi (pasarela recomendada para Colombia: PSE, tarjetas, Nequi) ----
-WOMPI_PUBLIC_KEY = config("WOMPI_PUBLIC_KEY", default="")
-WOMPI_PRIVATE_KEY = config("WOMPI_PRIVATE_KEY", default="")
-WOMPI_EVENTS_SECRET = config("WOMPI_EVENTS_SECRET", default="")
-WOMPI_INTEGRITY_SECRET = config("WOMPI_INTEGRITY_SECRET", default="")
-WOMPI_ENV = config("WOMPI_ENV", default="sandbox")  # sandbox | production
-WOMPI_API_BASE = (
-    "https://production.wompi.co/v1" if WOMPI_ENV == "production" else "https://sandbox.wompi.co/v1"
-)
+# ---- Nequi (pagos con notificacion push, API Nequi Conecta) ----
+NEQUI_MODE = config("NEQUI_MODE", default="disabled")
+NEQUI_CLIENT_ID = config("NEQUI_CLIENT_ID", default="")
+NEQUI_CLIENT_SECRET = config("NEQUI_CLIENT_SECRET", default="")
+NEQUI_API_KEY = config("NEQUI_API_KEY", default="")
+NEQUI_CODE = config("NEQUI_CODE", default="NIT_1")
+NEQUI_CHANNEL = config("NEQUI_CHANNEL", default="PNP04-C001")
+NEQUI_AUTH_URI = config("NEQUI_AUTH_URI", default="https://oauth.sandbox.nequi.com/token")
+NEQUI_API_BASE_PATH = config("NEQUI_API_BASE_PATH", default="https://api.sandbox.nequi.com/payments/v2")
+NEQUI_WEBHOOK_TOKEN = config("NEQUI_WEBHOOK_TOKEN", default="")
+NEQUI_STATUS_APROBADO = config("NEQUI_STATUS_APROBADO", default="35")
+NEQUI_STATUS_RECHAZADO = config("NEQUI_STATUS_RECHAZADO", default="", cast=Csv())
+NEQUI_PUSH_TTL_MIN = config("NEQUI_PUSH_TTL_MIN", default=45, cast=int)
+NEQUI_MOCK_DELAY = config("NEQUI_MOCK_DELAY", default=8, cast=int)
 
 # Marca / diseño (BIOMA)
 BRAND_COLOR_VERDE_SELVA = "#20371A"
 BRAND_COLOR_FONDO = "#FFFFFF"
+
+# Hugging Face
+HF_TOKEN = config("HF_TOKEN", default="")
