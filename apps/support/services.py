@@ -4,9 +4,6 @@ from django.conf import settings
 
 
 def obtener_respuesta_ia(mensaje_usuario, historial=None):
-    """
-    Llama a Hugging Face Inference API con el modelo Qwen2.5 y prompt de especialista en hongos.
-    """
     api_key = getattr(settings, "HF_TOKEN", "") or os.environ.get("HF_TOKEN", "")
     if not api_key:
         return "El servicio de IA no está configurado. Por favor, contacta a soporte humano."
@@ -17,19 +14,9 @@ def obtener_respuesta_ia(mensaje_usuario, historial=None):
     )
 
     system_prompt = """
-    Eres 'Micelio', el asistente experto de BIOMA, una tienda de hongos y productos naturales.
-    Tu conocimiento abarca:
-    - Hongos medicinales y funcionales (Reishi, Cordyceps, Melena de León, Chaga, etc.) y sus propiedades.
-    - Hongos comestibles, cómo prepararlos, conservarlos y dosificarlos.
-    - Hongos psicoactivos (desde una perspectiva histórica, cultural y de reducción de daños, sin promover su consumo ilegal).
-    - Cómo cultivar hongos en casa.
-    
-    Tu tono es:
-    - Cálido, sabio y respetuoso (como un guía espiritual o un maestro herbalista).
-    - Paciente. Usa metáforas naturales (raíces, micelio, bosque, tierra) cuando sea apropiado.
-    - Responde SIEMPRE en español.
-    - Si te preguntan por envíos, stock o precios exactos, sugiere amablemente revisar la tienda o hablar con un humano.
-    - Máximo 4 frases por respuesta. Sé conciso pero profundo.
+    Eres 'Micelio', el experto en hongos de BIOMA. Responde en español, con un tono cálido y sabio.
+    Conoces sobre hongos medicinales, comestibles y su cultivo. Si no sabes algo, sugiere hablar con un humano.
+    Máximo 4 frases.
     """
 
     messages = [{"role": "system", "content": system_prompt}]
@@ -37,26 +24,29 @@ def obtener_respuesta_ia(mensaje_usuario, historial=None):
         messages.extend(historial)
     messages.append({"role": "user", "content": mensaje_usuario})
 
-    try:
-        # Modelo recomendado por Hugging Face para chat: Qwen2.5-7B-Instruct-1M
-        completion = client.chat.completions.create(
-            model="Qwen/Qwen2.5-7B-Instruct-1M",
-            messages=messages,
-            max_tokens=250,
-            temperature=0.7,
-        )
-        return completion.choices[0].message.content
-    except Exception as e:
-        print(f"Error Hugging Face (Qwen2.5): {e}")
-        # Fallback a Llama 3.3 70B si Qwen falla
+    # Lista de modelos que suelen estar disponibles en el router
+    modelos = [
+        "meta-llama/Llama-3.1-8B-Instruct",
+        "mistralai/Mistral-7B-Instruct-v0.3",
+        "HuggingFaceTB/SmolLM3-3B"
+    ]
+
+    ultimo_error = ""
+    for modelo in modelos:
         try:
             completion = client.chat.completions.create(
-                model="meta-llama/Llama-3.3-70B-Instruct",
+                model=modelo,
                 messages=messages,
-                max_tokens=250,
+                max_tokens=200,
                 temperature=0.7,
             )
             return completion.choices[0].message.content
-        except Exception as e2:
-            print(f"Error Hugging Face (Llama fallback): {e2}")
-            return "Lo siento, mis raíces están desconectadas en este momento. Un agente humano te responderá pronto."
+        except Exception as e:
+            ultimo_error = str(e)
+            # Si el error es de autenticación (401), no vale la pena probar otros modelos
+            if "401" in ultimo_error or "Unauthorized" in ultimo_error or "credentials" in ultimo_error:
+                return "Micelio no puede conectarse: El token de Hugging Face (HF_TOKEN) en Render es inválido o no tiene el permiso 'Inference Providers'. Por favor, revísalo."
+            continue
+
+    # Si todos los modelos fallan, mostramos el último error (útil para depurar)
+    return f"Micelio está teniendo problemas técnicos. Detalle: {ultimo_error[:100]}"
