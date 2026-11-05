@@ -34,10 +34,11 @@ def obtener_respuesta_ia(mensaje_usuario, historial=None):
         messages.extend(historial)
     messages.append({"role": "user", "content": mensaje_usuario})
 
-    # Modelos gratuitos vigentes en OpenRouter (Nov 2026)
+    # Modelos gratuitos más estables de OpenRouter
     modelos = [
-        "google/gemma-4-31b-it:free",
-        "openrouter/free"  # Enrutador automático a cualquier modelo gratis
+        "meta-llama/llama-3.1-8b-instruct:free",
+        "mistralai/mistral-7b-instruct:free",
+        "google/gemma-4-31b-it:free"
     ]
 
     ultimo_error = ""
@@ -49,7 +50,12 @@ def obtener_respuesta_ia(mensaje_usuario, historial=None):
                 max_tokens=250,
                 temperature=0.7,
             )
-            return completion.choices[0].message.content
+            # Validación crucial: si content es None o vacío, probar el siguiente modelo
+            contenido = completion.choices[0].message.content
+            if contenido:
+                return contenido
+            else:
+                ultimo_error = f"El modelo {modelo} devolvió una respuesta vacía."
         except Exception as e:
             ultimo_error = str(e)
             continue
