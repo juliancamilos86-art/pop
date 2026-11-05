@@ -24,11 +24,11 @@ def obtener_respuesta_ia(mensaje_usuario, historial=None):
         messages.extend(historial)
     messages.append({"role": "user", "content": mensaje_usuario})
 
-    # Lista de modelos que suelen estar disponibles en el router
+    # Modelos del catálogo oficial de Hugging Face para Chat Completion
     modelos = [
-        "meta-llama/Llama-3.1-8B-Instruct",
-        "mistralai/Mistral-7B-Instruct-v0.3",
-        "HuggingFaceTB/SmolLM3-3B"
+        "Qwen/Qwen2.5-7B-Instruct-1M",  # Recomendado oficialmente
+        "google/gemma-2-2b-it",          # Ligero y estable
+        "openai/gpt-oss-120b"            # Potente (si está disponible)
     ]
 
     ultimo_error = ""
@@ -43,10 +43,8 @@ def obtener_respuesta_ia(mensaje_usuario, historial=None):
             return completion.choices[0].message.content
         except Exception as e:
             ultimo_error = str(e)
-            # Si el error es de autenticación (401), no vale la pena probar otros modelos
-            if "401" in ultimo_error or "Unauthorized" in ultimo_error or "credentials" in ultimo_error:
-                return "Micelio no puede conectarse: El token de Hugging Face (HF_TOKEN) en Render es inválido o no tiene el permiso 'Inference Providers'. Por favor, revísalo."
+            if "401" in ultimo_error or "Unauthorized" in ultimo_error:
+                return "Micelio no puede conectarse: El token de Hugging Face (HF_TOKEN) en Render es inválido o no tiene el permiso 'Inference Providers'."
             continue
 
-    # Si todos los modelos fallan, mostramos el último error (útil para depurar)
-    return f"Micelio está teniendo problemas técnicos. Detalle: {ultimo_error[:100]}"
+    return f"Micelio está teniendo problemas técnicos. Detalle: {ultimo_error[:150]}"
