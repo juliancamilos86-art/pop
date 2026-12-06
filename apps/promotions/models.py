@@ -55,6 +55,14 @@ class Promocion(TenantAwareModel):
     fecha_inicio = models.DateTimeField(default=timezone.now)
     fecha_fin = models.DateTimeField(null=True, blank=True)
     activa = models.BooleanField(default=True)
+    mostrar_cuenta_regresiva = models.BooleanField(
+        default=True, help_text="Muestra una cuenta regresiva en la portada (requiere fecha de fin)."
+    )
+
+    class Meta:
+        verbose_name = "Promoción"
+        verbose_name_plural = "Promociones"
+        ordering = ["-fecha_inicio"]
 
     def vigente(self):
         ahora = timezone.now()

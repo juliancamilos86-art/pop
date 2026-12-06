@@ -1,43 +1,84 @@
 {% extends "base.html" %}
+{% load tienda %}
+{% block title %}Finalizar pedido · {{ site_name }}{% endblock %}
 {% block content %}
-<h3>Checkout</h3>
-<div class="row">
-  <div class="col-md-7">
-    <form method="post">
+<h1 class="h3 mb-1">Finalizar pedido</h1>
+<p class="text-muted">Registramos tu pedido y se abre WhatsApp con el resumen para confirmarlo y pagar con un asesor.</p>
+
+<ol class="pasos" aria-label="Pasos">
+  <li class="hecho">Carrito</li><li class="activo">Tus datos</li><li>Confirmar por WhatsApp</li>
+</ol>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <form method="post" class="form-checkout" id="form-checkout" novalidate>
       {% csrf_token %}
-      <div class="mb-3"><label class="form-label">Dirección de envío</label>
-        <input class="form-control" name="direccion" required></div>
-      <div class="mb-3"><label class="form-label">Ciudad</label>
-        <input class="form-control" name="ciudad" required></div>
-      <button class="btn btn-bioma btn-lg">Continuar a pago</button>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="nombre">Nombre completo</label>
+          <input class="form-control" id="nombre" name="nombre" value="{{ datos.nombre }}" required maxlength="150" autocomplete="name">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="telefono">Teléfono / WhatsApp</label>
+          <input class="form-control" id="telefono" name="telefono" value="{{ datos.telefono }}" required maxlength="30" inputmode="tel" autocomplete="tel" placeholder="300 123 4567">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="email">Correo (opcional)</label>
+          <input class="form-control" id="email" name="email" type="email" value="{{ datos.email }}" maxlength="254" autocomplete="email">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="ciudad">Ciudad</label>
+          <input class="form-control" id="ciudad" name="ciudad" value="{{ datos.ciudad }}" required maxlength="100" autocomplete="address-level2">
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="direccion">Dirección de entrega</label>
+          <input class="form-control" id="direccion" name="direccion" value="{{ datos.direccion }}" required autocomplete="street-address" placeholder="Calle, número, barrio, conjunto, apto">
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="notas">Notas para el asesor (opcional)</label>
+          <textarea class="form-control" id="notas" name="notas" rows="2" maxlength="500" placeholder="Horario de entrega, indicaciones, preguntas...">{{ datos.notas }}</textarea>
+        </div>
+        <div class="col-12">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="acepto_terminos" name="acepto_terminos" value="1" required>
+            <label class="form-check-label small" for="acepto_terminos">
+              Acepto los <a href="{% url 'catalog:terminos' %}" target="_blank" rel="noopener">términos y condiciones</a> y la
+              <a href="{% url 'catalog:privacidad' %}" target="_blank" rel="noopener">política de tratamiento de datos</a>.
+            </label>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-bioma btn-lg w-100 mt-4 btn-magico" type="submit" name="confirmar" value="1"><i class="bi bi-whatsapp"></i> Registrar pedido y abrir WhatsApp</button>
+      <p class="small text-muted mt-2 mb-0">No se hace ningún cobro en este sitio. El asesor te indicará las opciones de pago.</p>
     </form>
   </div>
-  <div class="col-md-5">
-    <h6>Resumen</h6>
-    <ul class="list-group mb-3">
-      {% for item in carrito %}
-        <li class="list-group-item d-flex justify-content-between">
-          <span>{{ item.producto.nombre }} x{{ item.cantidad }}</span>
-          <span>${{ item.subtotal|floatformat:0 }}</span>
+
+  <aside class="col-lg-5">
+    <div class="resumen">
+      <h2 class="h5">Resumen</h2>
+      <ul class="resumen__items">
+        {% for item in carrito %}
+        <li>
+          <span>{{ item.producto.nombre }}{% if item.variante %} <small class="text-muted">({{ item.variante.valor }})</small>{% endif %} <b>x{{ item.cantidad }}</b></span>
+          <span>{{ item.subtotal|cop }}</span>
         </li>
-      {% endfor %}
-      <li class="list-group-item d-flex justify-content-between">
-        <span>Subtotal</span><span>${{ carrito.total|floatformat:0 }}</span>
-      </li>
-      {% if descuento %}
-      <li class="list-group-item d-flex justify-content-between text-success">
-        <span>Descuento ({{ cupon_codigo }})</span><span>-${{ descuento|floatformat:0 }}</span>
-      </li>
-      {% endif %}
-      <li class="list-group-item d-flex justify-content-between fw-bold">
-        <span>Total</span><span>${{ total_final|floatformat:0 }}</span>
-      </li>
-    </ul>
-    <form method="post" class="d-flex gap-2">
-      {% csrf_token %}
-      <input class="form-control form-control-sm" type="text" name="codigo_cupon" placeholder="Código de cupón" value="{{ cupon_codigo }}">
-      <button type="submit" name="aplicar_cupon" value="1" class="btn btn-bioma-outline btn-sm">Aplicar</button>
-    </form>
-  </div>
+        {% endfor %}
+      </ul>
+      <dl class="resumen__lineas">
+        <div><dt>Subtotal</dt><dd>{{ subtotal|cop }}</dd></div>
+        {% if descuento %}<div class="text-success"><dt>Descuento ({{ cupon_codigo }})</dt><dd>-{{ descuento|cop }}</dd></div>{% endif %}
+        <div><dt>Envío</dt><dd>Lo confirma el asesor</dd></div>
+      </dl>
+      <p class="resumen__total"><span>Total</span><strong>{{ total_final|cop }}</strong></p>
+
+      <form method="post" class="cupon-form">
+        {% csrf_token %}
+        <label class="visually-hidden" for="codigo_cupon">Código de cupón</label>
+        <input class="form-control form-control-sm" id="codigo_cupon" type="text" name="codigo_cupon" placeholder="Código de cupón" value="{{ cupon_codigo }}" maxlength="40">
+        <button type="submit" name="aplicar_cupon" value="1" class="btn btn-bioma-outline btn-sm">Aplicar</button>
+        {% if cupon_codigo %}<button type="submit" name="quitar_cupon" value="1" class="btn btn-link btn-sm text-danger">Quitar</button>{% endif %}
+      </form>
+    </div>
+  </aside>
 </div>
 {% endblock %}

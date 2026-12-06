@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Página no encontrada · {{ site_name }}{% endblock %}
+{% block content %}
+<div class="error-pagina">
+  <p class="error-pagina__codigo titulo-brillo">404</p>
+  <h1 class="h3">Este sendero no lleva a ningún micelio</h1>
+  <p class="text-muted">La página que buscas no existe o cambió de lugar. Prueba con el buscador o pregúntale a Micelio.</p>
+  <a href="{% url 'catalog:home' %}" class="btn btn-bioma">Volver al inicio</a>
+  <a href="{% url 'catalog:producto_lista' %}" class="btn btn-bioma-outline">Ver catálogo</a>
+</div>
+{% endblock %}

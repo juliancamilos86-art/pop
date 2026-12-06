@@ -1,6 +1,38 @@
 """RF-14/15: recomendaciones personalizadas (reglas simples, sin ML)."""
-from django.db.models import Count
+from django.db.models import Count, Q
+from django.utils import timezone
+
 from .models import Producto
+
+
+def promociones_vigentes(tenant):
+    """Promociones activas y dentro de fechas del tenant, de mayor a menor descuento."""
+    from apps.promotions.models import Promocion
+    ahora = timezone.now()
+    return list(
+        Promocion.objects.filter(tenant=tenant, activa=True, fecha_inicio__lte=ahora)
+        .filter(Q(fecha_fin__isnull=True) | Q(fecha_fin__gte=ahora))
+        .order_by("-porcentaje_descuento")
+    )
+
+
+def attach_promociones(productos, tenant):
+    """
+    Deja en cada producto su mejor promoción vigente con UNA sola consulta
+    (la misma que usa Producto.mejor_promocion), para listados sin N+1.
+    """
+    productos = list(productos)
+    promos = promociones_vigentes(tenant) if tenant else []
+    for producto in productos:
+        producto._mejor_promo = next(
+            (
+                pr for pr in promos
+                if pr.producto_id == producto.id
+                or (pr.producto_id is None and pr.categoria_id and pr.categoria_id == producto.categoria_id)
+            ),
+            None,
+        )
+    return productos
 
 
 def recomendados_para_usuario(request, limite=8):

@@ -1,7 +1,6 @@
-from .micelio_local import obtener_respuesta_local
+"""Compatibilidad: respuesta de Micelio (motor de reglas con el catálogo de la tienda)."""
+from .engine import Micelio
+
 
 def obtener_respuesta_ia(mensaje_usuario, tenant, historial=None):
-    """
-    Micelio local: responde basándose en la base de datos y conocimiento general.
-    """
-    return obtener_respuesta_local(mensaje_usuario, tenant)
+    return Micelio(tenant).responder(mensaje_usuario).texto

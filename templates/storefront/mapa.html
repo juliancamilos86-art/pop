@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Mapa del sitio · {{ site_name }}{% endblock %}
+{% block content %}
+<div class="pagina-info">
+  <h1 class="titulo-brillo">Mapa del sitio</h1>
+  <div class="row g-4 mt-1">
+    <div class="col-md-4">
+      <h2 class="h5">Tienda</h2>
+      <ul class="pie-lista">
+        <li><a href="{% url 'catalog:home' %}">Inicio</a></li>
+        <li><a href="{% url 'catalog:producto_lista' %}">Catálogo</a></li>
+        {% for c in categorias %}<li><a href="{{ c.get_absolute_url }}">{{ c.nombre }}</a></li>{% endfor %}
+      </ul>
+      <h2 class="h5 mt-4">Información</h2>
+      <ul class="pie-lista">{% for p in paginas %}<li><a href="{{ p.get_absolute_url }}">{{ p.titulo }}</a></li>{% endfor %}</ul>
+    </div>
+    <div class="col-md-8">
+      <h2 class="h5">Productos</h2>
+      <ul class="pie-lista columnas-2">{% for p in productos %}<li><a href="{{ p.get_absolute_url }}">{{ p.nombre }}</a></li>{% endfor %}</ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

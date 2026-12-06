@@ -1,14 +1,33 @@
 {% extends "base.html" %}
+{% load tienda %}
+{% block title %}Pedido #{{ pedido.id }} · {{ site_name }}{% endblock %}
 {% block content %}
-<h3>Pedido #{{ pedido.id }}</h3>
-<p>Estado: <strong>{{ pedido.get_estado_display }}</strong></p>
-<p>Envío a: {{ pedido.direccion_envio }}, {{ pedido.ciudad }}</p>
-<ul class="list-group mb-3">
-  {% for item in pedido.items.all %}
-    <li class="list-group-item d-flex justify-content-between">
-      <span>{{ item.nombre_producto }} x{{ item.cantidad }}</span><span>${{ item.subtotal|floatformat:0 }}</span>
-    </li>
-  {% endfor %}
-</ul>
-<h5>Total: ${{ pedido.total|floatformat:0 }} {{ pedido.moneda }}</h5>
+<h1 class="h3">Pedido #{{ pedido.id }}</h1>
+<p>Estado: <span class="estado estado--{{ pedido.estado }}">{{ pedido.get_estado_display }}</span> · {{ pedido.creado_en|date:"d/m/Y H:i" }}</p>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <ul class="list-group mb-3">
+      {% for item in pedido.items.all %}
+        <li class="list-group-item d-flex justify-content-between">
+          <span>{{ item.nombre_producto }}{% if item.variante_nombre %} <small class="text-muted">({{ item.variante_nombre }})</small>{% endif %} x{{ item.cantidad }}</span>
+          <span>{{ item.subtotal|cop }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+    <p class="resumen__total"><span>Total</span><strong>{{ pedido.total|cop }} {{ pedido.moneda }}</strong></p>
+  </div>
+  <div class="col-lg-5">
+    <div class="resumen">
+      <p class="mb-1"><b>Entrega:</b> {{ pedido.direccion_envio }}, {{ pedido.ciudad }}</p>
+      {% if pedido.nombre_contacto %}<p class="mb-1"><b>Contacto:</b> {{ pedido.nombre_contacto }} · {{ pedido.telefono }}</p>{% endif %}
+      {% if pedido.notas %}<p class="mb-3"><b>Notas:</b> {{ pedido.notas }}</p>{% endif %}
+      {% if pedido.estado == "pendiente_pago" %}
+        <a class="btn btn-bioma w-100" href="{{ whatsapp_url }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Confirmar por WhatsApp</a>
+      {% else %}
+        <a class="btn btn-bioma-outline w-100" href="{{ whatsapp_url }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Escribir sobre este pedido</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<p class="mt-3"><a href="{% url 'orders:mis_pedidos' %}">&larr; Mis pedidos</a></p>
 {% endblock %}

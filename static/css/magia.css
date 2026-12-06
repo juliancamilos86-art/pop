@@ -1,0 +1,115 @@
+/*
+ * BIOMA · capa psicodélica ("la magia del micelio")
+ * Autor: Julián Camilo Quintero Martínez · Junior Infrastructure Engineer
+ * Fecha: 2026-12-06
+ *
+ * Principios: el verde BIOMA sigue siendo el protagonista; el espectro aparece como destello
+ * (bordes al pasar el mouse, brillo del título, aurora tenue). El "modo viaje" es opcional y
+ * sube la intensidad. Todo se desactiva con prefers-reduced-motion.
+ */
+
+@property --psi-giro { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@keyframes psi-girar { to { --psi-giro: 360deg; } }
+@keyframes psi-deriva-a { 0%, 100% { transform: translate3d(-8%, -6%, 0) scale(1); } 50% { transform: translate3d(10%, 8%, 0) scale(1.18); } }
+@keyframes psi-deriva-b { 0%, 100% { transform: translate3d(8%, 6%, 0) scale(1.1); } 50% { transform: translate3d(-12%, -4%, 0) scale(.95); } }
+@keyframes psi-deriva-c { 0%, 100% { transform: translate3d(0, 10%, 0) scale(1); } 50% { transform: translate3d(6%, -10%, 0) scale(1.2); } }
+@keyframes psi-matiz { to { filter: hue-rotate(360deg); } }
+@keyframes psi-brillo { to { background-position: -250% 0; } }
+@keyframes psi-rotar { to { transform: rotate(360deg); } }
+@keyframes psi-rotar-inv { to { transform: rotate(-360deg); } }
+@keyframes psi-esporas { 0% { transform: translate3d(0, 0, 0) scale(.6); opacity: 0; } 15% { opacity: .9; } 100% { transform: translate3d(var(--dx, 20px), -140px, 0) scale(1.1); opacity: 0; } }
+@keyframes psi-fluir { to { background-position: 400px 0; } }
+@keyframes psi-respirar { 0%, 100% { box-shadow: 0 0 0 0 rgba(74, 107, 65, .0); } 50% { box-shadow: 0 0 22px 2px rgba(34, 211, 238, .28); } }
+@keyframes psi-ondas { to { transform: scale(2.6); opacity: 0; } }
+
+/* ---------- Aurora de fondo (debajo de las partículas) ---------- */
+.magia-aurora { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; opacity: .5; }
+.magia-aurora i { position: absolute; width: 55vmax; height: 55vmax; border-radius: 50%; filter: blur(70px); will-change: transform; }
+.magia-aurora i:nth-child(1) { left: -15vmax; top: -15vmax; background: radial-gradient(circle, rgba(74, 107, 65, .55), transparent 65%); animation: psi-deriva-a 38s ease-in-out infinite; }
+.magia-aurora i:nth-child(2) { right: -18vmax; top: 10vh; background: radial-gradient(circle, rgba(34, 211, 238, .22), transparent 65%); animation: psi-deriva-b 46s ease-in-out infinite; }
+.magia-aurora i:nth-child(3) { left: 20vw; bottom: -25vmax; background: radial-gradient(circle, rgba(255, 79, 216, .16), rgba(122, 92, 255, .12) 40%, transparent 68%); animation: psi-deriva-c 52s ease-in-out infinite; }
+
+/* ---------- Título con brillo ---------- */
+.titulo-brillo { color: var(--texto); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .titulo-brillo {
+    background-image: linear-gradient(100deg, var(--texto) 0%, var(--texto) 38%, var(--bioma-verde) 46%, var(--psi-3) 52%, var(--psi-1) 56%, var(--bioma-verde) 62%, var(--texto) 70%, var(--texto) 100%);
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: psi-brillo 9s linear infinite;
+  }
+}
+
+/* ---------- Mandala del hero ---------- */
+.mandala { position: absolute; z-index: 0; right: -8%; top: 50%; width: min(78vw, 760px); aspect-ratio: 1; transform: translateY(-50%); pointer-events: none; opacity: .55; }
+.mandala span { position: absolute; border-radius: 50%; -webkit-mask: radial-gradient(circle, transparent 54%, #000 55%, #000 70%, transparent 71%); mask: radial-gradient(circle, transparent 54%, #000 55%, #000 70%, transparent 71%); }
+.mandala span:nth-child(1) { inset: 0; background: repeating-conic-gradient(from 0deg, rgba(74, 107, 65, .5) 0 4deg, transparent 4deg 10deg); animation: psi-rotar 120s linear infinite; }
+.mandala span:nth-child(2) { inset: 12%; background: repeating-conic-gradient(from 5deg, rgba(34, 211, 238, .38) 0 6deg, transparent 6deg 15deg); animation: psi-rotar-inv 90s linear infinite; }
+.mandala span:nth-child(3) { inset: 26%; background: repeating-conic-gradient(from 0deg, rgba(255, 79, 216, .3) 0 8deg, transparent 8deg 24deg); animation: psi-rotar 70s linear infinite; }
+.hero > .container { position: relative; z-index: 1; }
+
+/* ---------- Esporas flotantes ---------- */
+.esporas { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.esporas i { position: absolute; bottom: 30%; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle, #fff, var(--psi-3) 55%, transparent 70%); opacity: 0; animation: psi-esporas 7s ease-out infinite; }
+.esporas i:nth-child(1) { left: 22%; --dx: 24px; animation-delay: 0s; }
+.esporas i:nth-child(2) { left: 38%; --dx: -18px; animation-delay: 1.3s; background: radial-gradient(circle, #fff, var(--psi-1) 55%, transparent 70%); }
+.esporas i:nth-child(3) { left: 52%; --dx: 30px; animation-delay: 2.6s; background: radial-gradient(circle, #fff, var(--psi-4) 55%, transparent 70%); }
+.esporas i:nth-child(4) { left: 66%; --dx: -26px; animation-delay: 3.4s; }
+.esporas i:nth-child(5) { left: 76%; --dx: 14px; animation-delay: 4.5s; background: radial-gradient(circle, #fff, var(--psi-5) 55%, transparent 70%); }
+.esporas i:nth-child(6) { left: 46%; --dx: -10px; animation-delay: 5.6s; background: radial-gradient(circle, #fff, var(--psi-2) 55%, transparent 70%); }
+
+/* ---------- Botón mágico: brillo y ondas ---------- */
+.btn-magico { position: relative; overflow: hidden; isolation: isolate; animation: psi-respirar 5s ease-in-out infinite; }
+.btn-magico::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .38) 48%, rgba(255, 255, 255, .0) 62%); transform: translateX(-120%); transition: transform .7s ease; }
+.btn-magico:hover::after, .btn-magico:focus-visible::after { transform: translateX(120%); }
+.onda { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: rgba(255, 255, 255, .55); pointer-events: none; animation: psi-ondas .6s ease-out forwards; }
+
+/* ---------- Bordes de espectro al pasar el mouse ---------- */
+.producto-card::before, .categoria-card::before, .guia-card::before {
+  content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; padding: 2px; pointer-events: none;
+  background: var(--psi-espectro);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity .4s ease;
+  animation: psi-girar 6s linear infinite;
+}
+.categoria-card, .guia-card { position: relative; }
+.producto-card:hover::before, .categoria-card:hover::before, .guia-card:hover::before,
+.producto-card:focus-within::before { opacity: 1; }
+
+/* ---------- Micelio decorativo en el pie ---------- */
+.site-footer__micelio {
+  position: absolute; left: 0; right: 0; top: 0; height: 64px; z-index: 1; pointer-events: none; opacity: .6;
+  background: linear-gradient(90deg, var(--bioma-verde), var(--psi-3), var(--psi-1), var(--psi-4), var(--bioma-verde)) 0 0 / 400px 100% repeat-x;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='64' viewBox='0 0 400 64'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M0 2C40 8 60 30 100 34S160 20 200 40 280 58 320 36 380 12 400 2'/%3E%3Cpath d='M100 34C108 44 104 54 112 62'/%3E%3Cpath d='M200 40C192 50 198 56 190 64'/%3E%3Cpath d='M320 36C330 46 326 56 336 64'/%3E%3Cpath d='M60 30C54 38 58 46 50 52'/%3E%3Cpath d='M160 20C168 10 166 6 176 0'/%3E%3Cpath d='M280 58C286 52 292 54 298 48'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Ccircle cx='100' cy='34' r='2.6'/%3E%3Ccircle cx='200' cy='40' r='2.6'/%3E%3Ccircle cx='320' cy='36' r='2.6'/%3E%3Ccircle cx='160' cy='20' r='2'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 400px 64px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='64' viewBox='0 0 400 64'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M0 2C40 8 60 30 100 34S160 20 200 40 280 58 320 36 380 12 400 2'/%3E%3Cpath d='M100 34C108 44 104 54 112 62'/%3E%3Cpath d='M200 40C192 50 198 56 190 64'/%3E%3Cpath d='M320 36C330 46 326 56 336 64'/%3E%3Cpath d='M60 30C54 38 58 46 50 52'/%3E%3Cpath d='M160 20C168 10 166 6 176 0'/%3E%3Cpath d='M280 58C286 52 292 54 298 48'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Ccircle cx='100' cy='34' r='2.6'/%3E%3Ccircle cx='200' cy='40' r='2.6'/%3E%3Ccircle cx='320' cy='36' r='2.6'/%3E%3Ccircle cx='160' cy='20' r='2'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 400px 64px repeat-x;
+  animation: psi-fluir 18s linear infinite;
+}
+
+/* ---------- Estela de esporas del cursor ---------- */
+.espora-cursor { position: fixed; z-index: 99999; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, #fff 0%, var(--c, var(--bioma-salvia)) 55%, transparent 72%); animation: psi-esporas 1.1s ease-out forwards; --dx: 0px; }
+
+/* ---------- Revelado al hacer scroll (solo si JS lo habilita) ---------- */
+.js-magia .reveal:not(.visible) { opacity: 0; transform: translateY(26px); }
+.js-magia .reveal { transition: opacity .8s ease, transform .8s cubic-bezier(.2, .7, .2, 1); }
+
+/* ---------- Modo viaje (opcional) ---------- */
+html[data-viaje="on"] .magia-aurora { opacity: .85; animation: psi-matiz 40s linear infinite; }
+html[data-viaje="on"] .magia-aurora i:nth-child(1) { background: radial-gradient(circle, rgba(163, 230, 53, .5), transparent 65%); }
+html[data-viaje="on"] .mandala { opacity: .85; }
+html[data-viaje="on"] .mandala span { animation-duration: 40s; }
+html[data-viaje="on"] .producto-card::before, html[data-viaje="on"] .categoria-card::before, html[data-viaje="on"] .guia-card::before { opacity: .75; }
+html[data-viaje="on"] .titulo-brillo { animation-duration: 3.5s; }
+html[data-viaje="on"] .hero__img, html[data-viaje="on"] .brand__logo { animation: psi-matiz 14s linear infinite; }
+html[data-viaje="on"] .site-footer__micelio { opacity: 1; animation-duration: 6s; }
+.viaje-toggle[aria-pressed="true"] { font-weight: 700; }
+
+/* ---------- Preferencias de movimiento ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .js-magia .reveal:not(.visible) { opacity: 1; transform: none; }
+  .espora-cursor, .esporas { display: none; }
+  .mandala { opacity: .35; }
+}

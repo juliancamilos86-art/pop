@@ -1,22 +1,17 @@
 {% extends "base.html" %}
+{% block title %}Mi lista de deseos · {{ site_name }}{% endblock %}
 {% block content %}
-<h3>Mi lista de deseos</h3>
-<div class="row g-3">
+<h1 class="h3 mb-4">Mi lista de deseos</h1>
+<div class="row g-3 g-lg-4">
 {% for d in deseos %}
-  <div class="col-6 col-md-3">
-    <div class="card card-producto h-100">
-      <div class="card-body">
-        <h6>{{ d.producto.nombre }}</h6>
-        <p class="precio">${{ d.producto.precio|floatformat:0 }}</p>
-        <a href="{{ d.producto.get_absolute_url }}" class="btn btn-bioma-outline btn-sm">Ver</a>
-        <form method="post" action="{% url 'catalog:alternar_deseo' d.producto.id %}" class="d-inline">
-          {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Quitar</button>
-        </form>
-      </div>
-    </div>
+  <div class="col-6 col-md-4 col-lg-3">
+    {% include "includes/producto_card.html" with producto=d.producto %}
   </div>
 {% empty %}
-  <p>Aún no has guardado productos.</p>
+  <div class="col-12 text-center py-5">
+    <p class="lead">Aún no has guardado productos.</p>
+    <a class="btn btn-bioma" href="{% url 'catalog:producto_lista' %}">Explorar el catálogo</a>
+  </div>
 {% endfor %}
 </div>
 {% endblock %}

@@ -19,6 +19,21 @@ class Tenant(models.Model):
     color_primario = models.CharField(max_length=7, default="#20371A")
     color_fondo = models.CharField(max_length=7, default="#FFFFFF")
     moneda_default = models.CharField(max_length=3, default="COP")
+
+    # --- Contacto y redes (se muestran en el pie, los botones flotantes y el bot) ---
+    eslogan = models.CharField(max_length=160, blank=True, default="Hongos y productos naturales con raíz y conciencia")
+    whatsapp = models.CharField(
+        "WhatsApp", max_length=20, blank=True,
+        help_text="Número con indicativo de país y solo dígitos, ej: 573001234567. Es el único medio de pago y de contacto de pedidos.",
+    )
+    telefono = models.CharField("Teléfono", max_length=30, blank=True)
+    email_contacto = models.EmailField("Correo de contacto", blank=True)
+    direccion = models.CharField("Dirección", max_length=200, blank=True)
+    horario_atencion = models.CharField("Horario de atención", max_length=160, blank=True)
+    instagram = models.URLField(blank=True)
+    facebook = models.URLField(blank=True)
+    tiktok = models.URLField(blank=True)
+    youtube = models.URLField(blank=True)
     creado_en = models.DateTimeField(auto_now_add=True)
 
     class Meta:

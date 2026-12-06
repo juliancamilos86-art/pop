@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Tu ubicación de envío · {{ site_name }}{% endblock %}
+{% block content %}
+<div class="pagina-info">
+  <h1 class="h3">Tu ubicación de envío</h1>
+  <p class="text-muted">La usamos para precompletar tu pedido. El asesor confirma el costo y tiempo de entrega por WhatsApp.</p>
+  <form method="post" class="form-checkout">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="mb-3">
+      <label class="form-label" for="departamento">Departamento</label>
+      <select class="form-select" id="departamento" name="departamento" required>
+        <option value="">Elige uno...</option>
+        {% for d in departamentos %}<option value="{{ d }}"{% if actual.departamento == d %} selected{% endif %}>{{ d }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="ciudad">Ciudad o municipio</label>
+      <input class="form-control" id="ciudad" name="ciudad" value="{{ actual.ciudad }}" maxlength="60" required autocomplete="address-level2">
+    </div>
+    <div class="form-check mb-3">
+      <input class="form-check-input" type="checkbox" id="recordar" name="recordar" value="1">
+      <label class="form-check-label" for="recordar">Recordar mi ubicación en este dispositivo</label>
+    </div>
+    <button class="btn btn-bioma" type="submit">Guardar ubicación</button>
+  </form>
+</div>
+{% endblock %}
