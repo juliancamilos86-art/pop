@@ -1,33 +1,57 @@
 {% load tienda %}
-{# Tarjeta de producto. Uso: {% include "includes/producto_card.html" with producto=p %} #}
-<article class="producto-card{% if not producto.disponible %} producto-card--agotado{% endif %}">
-  <a class="producto-card__media" href="{{ producto.get_absolute_url }}" aria-label="Ver {{ producto.nombre }}">
-    {% with img=producto.imagen_principal %}
+{# Tarjeta de producto. Uso: {% include "includes/producto_card.html" with producto=p %}. Si la vista envía deseos_ids, el corazón sale marcado. #}
+{% with img=producto.imagen_principal img2=producto.imagen_secundaria presentaciones=producto.presentaciones %}
+<article class="producto-card{% if not producto.disponible %} producto-card--agotado{% endif %}" data-producto-id="{{ producto.id }}">
+  <div class="producto-card__media">
+    <a class="producto-card__enlace" href="{{ producto.get_absolute_url }}" aria-label="Ver {{ producto.nombre }}">
       {% if img %}
-        <img src="{{ img.imagen|optimizada:520 }}" alt="{{ producto.nombre }}" loading="lazy" decoding="async" width="520" height="520">
+        <img class="producto-card__img" src="{{ img.imagen|optimizada:520 }}" alt="{{ producto.nombre }}" loading="lazy" decoding="async" width="520" height="520">
+        {% if img2 %}<img class="producto-card__img producto-card__img--2" src="{{ img2.imagen|optimizada:520 }}" alt="" aria-hidden="true" loading="lazy" decoding="async" width="520" height="520">{% endif %}
       {% else %}
         <span class="producto-card__vacio" aria-hidden="true"><i class="bi bi-flower2"></i></span>
       {% endif %}
-    {% endwith %}
+    </a>
     <span class="producto-card__etiquetas">
       {% if producto.tiene_descuento %}<span class="etiqueta etiqueta--oferta">-{{ producto.porcentaje_descuento }}%</span>
       {% elif producto.etiqueta %}<span class="etiqueta">{{ producto.etiqueta }}</span>{% endif %}
       {% if not producto.disponible %}<span class="etiqueta etiqueta--agotado">Agotado</span>{% endif %}
     </span>
-  </a>
-  {% if user.is_authenticated %}
-  <form class="producto-card__deseo" method="post" action="{% url 'catalog:alternar_deseo' producto.id %}">
-    {% csrf_token %}
-    <button type="submit" aria-label="Guardar {{ producto.nombre }} en deseos"><i class="bi bi-heart"></i></button>
-  </form>
-  {% endif %}
+
+    {% if user.is_authenticated %}
+    <form class="producto-card__deseo" method="post" action="{% url 'catalog:alternar_deseo' producto.id %}" data-deseo data-nombre="{{ producto.nombre }}">
+      {% csrf_token %}
+      {% with guardado=producto.id|in_set:deseos_ids %}
+      <button type="submit" class="{% if guardado %}activo{% endif %}" aria-pressed="{% if guardado %}true{% else %}false{% endif %}" aria-label="{% if guardado %}Quitar{% else %}Guardar{% endif %} {{ producto.nombre }} {% if guardado %}de{% else %}en{% endif %} deseos"><i class="bi bi-heart{% if guardado %}-fill{% endif %}"></i></button>
+      {% endwith %}
+    </form>
+    {% else %}
+    <a class="producto-card__deseo producto-card__deseo--enlace" href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" aria-label="Inicia sesión para guardar {{ producto.nombre }} en deseos" title="Inicia sesión para guardar"><i class="bi bi-heart"></i></a>
+    {% endif %}
+
+    {% if producto.disponible %}
+      {% if presentaciones %}
+        <a class="producto-card__rapido" href="{{ producto.get_absolute_url }}" aria-label="Elegir presentación de {{ producto.nombre }}" title="Elegir presentación"><i class="bi bi-sliders2"></i></a>
+      {% else %}
+        <form class="producto-card__rapido-form" method="post" action="{% url 'cart:agregar' producto.id %}" data-agregar-rapido>
+          {% csrf_token %}
+          <input type="hidden" name="cantidad" value="1">
+          <button type="submit" class="producto-card__rapido" aria-label="Agregar {{ producto.nombre }} al carrito" title="Agregar al carrito"><i class="bi bi-bag-plus"></i></button>
+        </form>
+      {% endif %}
+    {% endif %}
+  </div>
+
   <div class="producto-card__cuerpo">
     {% if producto.categoria %}<p class="producto-card__cat">{{ producto.categoria.nombre }}</p>{% endif %}
     <h3 class="producto-card__titulo"><a href="{{ producto.get_absolute_url }}">{{ producto.nombre }}</a></h3>
+    {% if producto.rating_n %}
+      <p class="producto-card__rating" aria-label="Calificación {{ producto.rating_prom|floatformat:1 }} de 5, {{ producto.rating_n }} reseña{{ producto.rating_n|pluralize }}"><span class="estrellas" aria-hidden="true">{{ producto.rating_prom|estrellas }}</span> <small>({{ producto.rating_n }})</small></p>
+    {% endif %}
     <p class="producto-card__precio">
       <span class="precio-actual">{{ producto.precio_actual|cop }}</span>
       {% if producto.tiene_descuento %}<s class="precio-antes">{{ producto.precio|cop }}</s>{% endif %}
     </p>
-    <a href="{{ producto.get_absolute_url }}" class="btn btn-bioma w-100 mt-auto">{% if producto.disponible %}Ver producto{% else %}Ver detalles{% endif %}</a>
+    {% if producto.disponible and producto.stock_total <= 5 %}<p class="producto-card__stock">{% if producto.stock_total == 1 %}Última unidad{% else %}Quedan {{ producto.stock_total }}{% endif %}</p>{% endif %}
   </div>
 </article>
+{% endwith %}

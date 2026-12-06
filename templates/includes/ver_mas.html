@@ -1,0 +1,9 @@
+{# Paginación del catálogo: botón "Ver más" (con JavaScript) y números (sin él). #}
+{% load tienda %}
+<div class="ver-mas" id="ver-mas" data-total="{{ page_obj.paginator.count }}">
+  <p class="ver-mas__estado" aria-live="polite">Mostrando <b data-ver-mas-mostrados>{{ page_obj.end_index }}</b> de {{ page_obj.paginator.count }}</p>
+  {% if page_obj.has_next %}
+    <a class="btn btn-bioma-outline ver-mas__boton" href="?{% query_sin request 'page' %}&amp;page={{ page_obj.next_page_number }}" data-ver-mas hidden>Ver más productos</a>
+  {% endif %}
+</div>
+<div class="paginacion-clasica" id="paginacion-clasica">{% include "includes/paginacion.html" %}</div>

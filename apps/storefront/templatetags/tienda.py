@@ -52,3 +52,12 @@ def query_sin(request, *quitar):
     for k in quitar:
         q.pop(k, None)
     return q.urlencode()
+
+
+@register.filter
+def in_set(valor, conjunto):
+    """{{ producto.id|in_set:deseos_ids }}: True si el valor está en el conjunto (False si la vista no lo envió)."""
+    try:
+        return valor in conjunto
+    except TypeError:
+        return False

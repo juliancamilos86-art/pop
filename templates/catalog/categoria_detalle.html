@@ -2,22 +2,30 @@
 {% load tienda %}
 {% block title %}{{ categoria.nombre }} · {{ site_name }}{% endblock %}
 {% block meta_description %}{{ categoria.nombre }}: productos naturales de {{ site_name }}. Pedido y pago por WhatsApp.{% endblock %}
+{% block main_class %}container-catalogo py-4{% endblock %}
 {% block content %}
 <nav aria-label="Ruta" class="migas"><a href="{% url 'catalog:home' %}">Inicio</a> <span>/</span> <a href="{% url 'catalog:producto_lista' %}">Catálogo</a> <span>/</span> <span>{{ categoria.nombre }}</span></nav>
 <header class="categoria-hero">
   {% if categoria.imagen %}<img src="{{ categoria.imagen|optimizada:240 }}" alt="" width="96" height="96">{% endif %}
   <div>
     <h1 class="h2 titulo-brillo mb-1">{{ categoria.nombre }}</h1>
-    <p class="text-muted mb-0">{{ page_obj.paginator.count }} producto{{ page_obj.paginator.count|pluralize }}</p>
+    <p class="text-muted mb-0" id="conteo-productos">{{ page_obj.paginator.count }} producto{{ page_obj.paginator.count|pluralize }}{% if filtros_activos %} con tus filtros{% endif %}</p>
   </div>
-  {% include "includes/orden_select.html" %}
 </header>
-<div class="filtros-chip" aria-label="Otras categorías">
-  {% for c in categorias %}<a class="chip{% if c.pk == categoria.pk %} activo{% endif %}" href="{{ c.get_absolute_url }}">{{ c.nombre }}</a>{% endfor %}
-</div>
-<div class="row g-3 g-lg-4 mt-1">
-  {% for producto in page_obj %}<div class="col-6 col-md-4 col-lg-3">{% include "includes/producto_card.html" %}</div>
-  {% empty %}<div class="col-12 text-center py-5"><p class="text-muted">Aún no hay productos en esta categoría.</p></div>{% endfor %}
-</div>
-{% include "includes/paginacion.html" %}
+
+{% include "includes/catalogo_barra.html" %}
+
+<section class="mt-3" aria-label="Productos">
+  {% if page_obj %}
+    <div class="grid-productos" id="grid-productos" data-grid-productos>
+      {% for producto in page_obj %}{% include "includes/producto_card.html" %}{% endfor %}
+    </div>
+    {% include "includes/ver_mas.html" %}
+  {% else %}
+    <div class="vacio-catalogo text-center py-5">
+      <p class="lead mb-2">{% if filtros_activos %}No hay productos con esos filtros.{% else %}Aún no hay productos en esta categoría.{% endif %}</p>
+      {% if filtros_activos %}<p><a href="{{ limpiar_filtros }}">Quitar los filtros</a></p>{% endif %}
+    </div>
+  {% endif %}
+</section>
 {% endblock %}

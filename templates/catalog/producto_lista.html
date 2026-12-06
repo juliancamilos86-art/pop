@@ -1,40 +1,32 @@
 {% extends "base.html" %}
 {% load tienda %}
 {% block title %}{% if q %}Resultados para "{{ q }}"{% else %}Catálogo{% endif %} · {{ site_name }}{% endblock %}
+{% block meta_description %}Catálogo de {{ site_name }}: hongos funcionales, comestibles y productos naturales. Pedido y pago directo por WhatsApp.{% endblock %}
+{% block main_class %}container-catalogo py-4{% endblock %}
 {% block content %}
-<div class="row g-4 mt-1">
-  <aside class="col-lg-3">
-    <div class="sidebar-categorias">
-      <h2 class="h5 mb-3">Categorías</h2>
-      <nav class="list-group list-group-flush bg-transparent" aria-label="Categorías">
-        <a href="{% url 'catalog:producto_lista' %}{% if q %}?q={{ q|urlencode }}{% endif %}" class="mb-1{% if not categoria_activa %} active{% endif %}">Todas</a>
-        {% for cat in categorias %}
-          <a href="?{% if q %}q={{ q|urlencode }}&{% endif %}categoria={{ cat.slug }}" class="mb-1{% if categoria_activa == cat.slug %} active{% endif %}">{{ cat.nombre }}</a>
-        {% endfor %}
-      </nav>
-    </div>
-  </aside>
+<header class="lista-cabecera lista-cabecera--catalogo">
+  <div>
+    <h1 class="h3 mb-0">{% if q %}Resultados para "{{ q }}"{% else %}Catálogo{% endif %}</h1>
+    <p class="text-muted mb-0 small" id="conteo-productos">{{ page_obj.paginator.count }} producto{{ page_obj.paginator.count|pluralize }}{% if filtros_activos %} con tus filtros{% endif %}</p>
+  </div>
+</header>
 
-  <section class="col-lg-9" aria-label="Productos">
-    <div class="lista-cabecera">
-      <div>
-        <h1 class="h3 mb-0">{% if q %}Resultados para "{{ q }}"{% else %}Catálogo{% endif %}</h1>
-        <p class="text-muted mb-0 small">{{ page_obj.paginator.count }} producto{{ page_obj.paginator.count|pluralize }}</p>
-      </div>
-      {% include "includes/orden_select.html" %}
-    </div>
+{% include "includes/catalogo_barra.html" %}
 
-    <div class="row g-3 g-lg-4 mt-1">
-      {% for producto in page_obj %}
-        <div class="col-6 col-md-4">{% include "includes/producto_card.html" %}</div>
-      {% empty %}
-        <div class="col-12 text-center py-5">
-          <p class="lead mb-2">No encontramos productos{% if q %} para "{{ q }}"{% endif %}.</p>
-          <p class="text-muted">Prueba con otra palabra o <a href="{% url 'catalog:producto_lista' %}">mira todo el catálogo</a>. También puedes preguntarle a Micelio.</p>
-        </div>
-      {% endfor %}
+<section aria-label="Productos" class="mt-3">
+  {% if page_obj %}
+    <div class="grid-productos" id="grid-productos" data-grid-productos>
+      {% for producto in page_obj %}{% include "includes/producto_card.html" %}{% endfor %}
     </div>
-    {% include "includes/paginacion.html" %}
-  </section>
-</div>
+    {% include "includes/ver_mas.html" %}
+  {% else %}
+    <div class="vacio-catalogo text-center py-5">
+      <i class="bi bi-search display-4" aria-hidden="true"></i>
+      <p class="lead mt-3 mb-2">No encontramos productos{% if q %} para "{{ q }}"{% endif %}{% if filtros_activos %} con esos filtros{% endif %}.</p>
+      <p class="text-muted">
+        {% if filtros_activos %}<a href="{{ limpiar_filtros }}">Quita los filtros</a> o {% endif %}prueba con otra palabra o <a href="{% url 'catalog:producto_lista' %}">mira todo el catálogo</a>. También puedes preguntarle a Micelio.
+      </p>
+    </div>
+  {% endif %}
+</section>
 {% endblock %}

@@ -69,6 +69,12 @@ class Producto(TenantAwareModel):
         imagenes = list(self.imagenes.all())
         return imagenes[0] if imagenes else None
 
+    @property
+    def imagen_secundaria(self):
+        """Segunda imagen (se muestra al pasar el cursor por la tarjeta); None si el producto solo tiene una."""
+        imagenes = list(self.imagenes.all())
+        return imagenes[1] if len(imagenes) > 1 else None
+
     # ------------------------------------------------------------------
     # Disponibilidad
     # ------------------------------------------------------------------
@@ -159,6 +165,18 @@ class Producto(TenantAwareModel):
             return f"https://player.vimeo.com/video/{vid}"
             
         return url
+
+    @property
+    def video_miniatura(self):
+        """Imagen de portada del video (solo YouTube); vacía si no se puede deducir."""
+        embed = self.get_video_embed
+        prefijo = "https://www.youtube-nocookie.com/embed/"
+        if embed.startswith(prefijo):
+            vid = embed[len(prefijo):].split("?")[0]
+            if vid:
+                return f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
+        return ""
+
     @property
     def calificacion_promedio(self):
         agg = self.resenas.filter(aprobada=True).aggregate(models.Avg("puntuacion"))
