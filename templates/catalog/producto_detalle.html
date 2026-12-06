@@ -1,184 +1,208 @@
 {% extends "base.html" %}
+{% load static tienda %}
+{% block title %}{{ producto.nombre }} · {{ site_name }}{% endblock %}
+{% block meta_description %}{{ producto.descripcion|truncatechars:155|default:producto.nombre }}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_title %}{{ producto.nombre }} · {{ site_name }}{% endblock %}
+{% block og_description %}{{ producto.descripcion|truncatechars:155 }}{% endblock %}
+{% block og_image %}{% with img=producto.imagen_principal %}{% if img %}{{ img.imagen|optimizada:1200 }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'img/og-bioma.jpg' %}{% endif %}{% endwith %}{% endblock %}
+
 {% block content %}
-<div class="row g-5 mt-2">
-  <!-- COLUMNA IZQUIERDA: IMÁGENES Y VIDEO -->
-  <div class="col-md-5"> <!-- Reducido de 6 a 5 para dar más espacio a los detalles -->
-    {% with producto.imagenes.first as main_img %}
-      {% if main_img %}
-        <div class="d-block mb-3 shadow-sm text-center bg-white rounded" style="border: 1px solid #eaeaea;">
-    <img src="{{ main_img.imagen.url }}" data-zoom="{{ main_img.imagen.url }}" class="img-fluid" alt="{{ producto.nombre }}" style="max-height: 600px; width: 100%; object-fit: contain; cursor: zoom-in;">
-</div>
-      {% else %}
-        <div class="card border-0 shadow-sm mb-3 bg-light d-flex align-items-center justify-content-center" style="height: 400px; border-radius: 15px;">
-          <span class="text-muted">Sin imagen disponible</span>
-        </div>
-      {% endif %}
-      
-      <!-- Miniaturas -->
-      {% if producto.imagenes.count > 1 %}
-        <div class="row g-2 mb-3">
-          {% for img in producto.imagenes.all %}
-            <div class="col-3">
-              <div class="d-block shadow-sm" style="border-radius: 8px; overflow: hidden;">
-                <img src="{{ img.imagen.url }}" data-zoom="{{ img.imagen.url }}" class="img-fluid" style="height: 80px; width: 100%; object-fit: cover; cursor: zoom-in;" alt="Miniatura">
-              </div>
-            </div>
+{% with img=producto.imagen_principal %}
+<script type="application/ld+json">{
+  "@context": "https://schema.org", "@type": "Product",
+  "name": "{{ producto.nombre|escapejs }}",
+  "description": "{{ producto.descripcion|truncatechars:300|escapejs }}",
+  {% if img %}"image": "{{ img.imagen.url|escapejs }}",{% endif %}
+  {% if producto.marca %}"brand": {"@type": "Brand", "name": "{{ producto.marca|escapejs }}"},{% endif %}
+  "offers": {"@type": "Offer", "priceCurrency": "COP", "price": "{{ producto.precio_actual|stringformat:"d" }}",
+             "availability": "{% if producto.disponible %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}",
+             "url": "{{ request.build_absolute_uri|escapejs }}"}
+}</script>
+{% endwith %}
+
+<nav aria-label="Ruta" class="migas">
+  <a href="{% url 'catalog:home' %}">Inicio</a> <span>/</span>
+  {% if producto.categoria %}<a href="{{ producto.categoria.get_absolute_url }}">{{ producto.categoria.nombre }}</a> <span>/</span>{% endif %}
+  <span>{{ producto.nombre }}</span>
+</nav>
+
+<div class="row g-4 g-lg-5 mt-0">
+  <!-- Galería -->
+  <div class="col-md-6 col-lg-5">
+    <div class="galeria" id="galeria" data-imagen-inicial="{% with img=producto.imagen_principal %}{% if img %}{{ img.imagen.url }}{% endif %}{% endwith %}">
+      {% with img=producto.imagen_principal %}
+        {% if img %}
+          <div class="galeria__principal">
+            <img id="img-principal" src="{{ img.imagen|optimizada:900 }}" data-zoom="{{ img.imagen.url }}" alt="{{ producto.nombre }}" fetchpriority="high">
+            {% if producto.tiene_descuento %}<span class="etiqueta etiqueta--oferta galeria__etiqueta">-{{ producto.porcentaje_descuento }}%</span>{% endif %}
+          </div>
+        {% else %}
+          <div class="galeria__principal galeria__vacia"><i class="bi bi-flower2"></i><span>Sin imagen disponible</span></div>
+        {% endif %}
+      {% endwith %}
+      {% if imagenes|length > 1 %}
+        <div class="galeria__miniaturas">
+          {% for im in imagenes %}
+            <button type="button" class="miniatura{% if forloop.first %} activa{% endif %}" data-src="{{ im.imagen|optimizada:900 }}" data-zoom="{{ im.imagen.url }}" aria-label="Ver imagen {{ forloop.counter }}">
+              <img src="{{ im.imagen|optimizada:160 }}" alt="" loading="lazy" width="80" height="80">
+            </button>
           {% endfor %}
         </div>
       {% endif %}
-    {% endwith %}
-    
-    <!-- Video (más pequeño) -->
-        <!-- Video con Título y Descripción -->
+    </div>
+
     {% if producto.get_video_embed %}
-      <div class="mt-4 p-3 bg-light rounded shadow-sm">
-        {% if producto.video_titulo %}
-          <h5 class="fw-bold mb-2" style="color: #20371A;">{{ producto.video_titulo }}</h5>
-        {% endif %}
-        {% if producto.video_descripcion %}
-          <p class="text-muted small mb-3">{{ producto.video_descripcion }}</p>
-        {% endif %}
-        <div class="ratio ratio-16x9 rounded overflow-hidden shadow-sm">
-          <iframe src="{{ producto.get_video_embed }}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <div class="video-caja">
+        {% if producto.video_titulo %}<h2 class="h5">{{ producto.video_titulo }}</h2>{% endif %}
+        {% if producto.video_descripcion %}<p class="text-muted small">{{ producto.video_descripcion }}</p>{% endif %}
+        <div class="ratio ratio-16x9">
+          <iframe src="{{ producto.get_video_embed }}" title="Video de {{ producto.nombre }}" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
         </div>
       </div>
     {% endif %}
   </div>
 
-  <!-- COLUMNA DERECHA: DETALLES -->
-  <div class="col-md-7"> <!-- Aumentado a 7 -->
-    <h1 class="fw-bold mb-2" style="color: #20371A;">{{ producto.nombre }}</h1>
-    
-    <div class="d-flex align-items-center mb-3">
-      <span class="text-warning fs-5 me-2">
-        {% for i in "12345"|make_list %}
-          {% if forloop.counter <= producto.calificacion_promedio %}★{% else %}☆{% endif %}
-        {% endfor %}
-      </span>
-      <span class="text-muted">({{ producto.resenas.count }} reseña{{ producto.resenas.count|pluralize:"s" }})</span>
+  <!-- Detalles -->
+  <div class="col-md-6 col-lg-7">
+    {% if producto.etiqueta %}<span class="etiqueta mb-2 d-inline-block">{{ producto.etiqueta }}</span>{% endif %}
+    <h1 class="producto-titulo">{{ producto.nombre }}</h1>
+    {% if producto.marca %}<p class="text-muted mb-1">Marca: {{ producto.marca }}</p>{% endif %}
+
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <span class="estrellas" aria-label="Calificación {{ producto.calificacion_promedio }} de 5">{{ producto.calificacion_promedio|estrellas }}</span>
+      <a href="#resenas" class="text-muted small">({{ resenas|length }} reseña{{ resenas|length|pluralize }})</a>
     </div>
 
-    <h2 class="text-success fw-bold mb-4">${{ producto.precio|floatformat:0 }} {{ producto.tenant.moneda_default }}</h2>
-    
-    <p class="lead text-muted mb-4">{{ producto.descripcion }}</p>
+    <div class="precio-bloque">
+      <span class="precio-grande" id="precio-actual">{{ producto.precio_actual|cop }}</span>
+      <s class="precio-antes precio-antes--grande" id="precio-antes"{% if not producto.tiene_descuento %} hidden{% endif %}>{{ producto.precio|cop }}</s>
+      {% if producto.tiene_descuento %}<span class="etiqueta etiqueta--oferta" id="precio-pct">-{{ producto.porcentaje_descuento }}%</span>{% endif %}
+      <span class="text-muted small d-block mt-1">{{ producto.tenant.moneda_default }} · IVA incluido cuando aplique</span>
+    </div>
+
+    {% if producto.descripcion %}<p class="descripcion">{{ producto.descripcion|linebreaksbr }}</p>{% endif %}
 
     {% if producto.disponible %}
-      <form method="post" action="{% url 'cart:agregar' producto.id %}" class="mb-4">
+      <form method="post" action="{% url 'cart:agregar' producto.id %}" class="compra-form" id="form-compra" data-variantes='{{ datos_variantes }}'>
         {% csrf_token %}
-        <div class="d-flex gap-3 align-items-center">
-          <input type="number" name="cantidad" value="1" min="1" max="{{ producto.stock }}" class="form-control form-control-lg" style="width: 100px;">
-          <button class="btn btn-bioma btn-lg flex-grow-1 shadow-sm">Agregar al carrito</button>
+        {% if presentaciones %}
+          <fieldset class="presentaciones">
+            <legend class="form-label fw-semibold">{{ presentaciones.0.nombre|default:"Presentación" }}</legend>
+            <div class="presentaciones__lista" role="radiogroup">
+              {% for v in presentaciones %}
+                <label class="presentacion{% if not v.disponible %} agotada{% endif %}">
+                  <input type="radio" name="variante_id" value="{{ v.id }}" {% if not v.disponible %}disabled{% endif %}{% if forloop.first and v.disponible %} checked{% endif %} required>
+                  <span>{{ v.valor }}</span>
+                  {% if not v.disponible %}<small>Agotada</small>{% elif v.precio %}<small>{{ v.precio_actual|cop }}</small>{% endif %}
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
+        {% endif %}
+        <div class="compra-fila">
+          <div class="cantidad" role="group" aria-label="Cantidad">
+            <button type="button" data-cant="-1" aria-label="Menos">&minus;</button>
+            <input type="number" name="cantidad" id="cantidad" value="1" min="1" max="{{ producto.stock_total }}" inputmode="numeric" aria-label="Cantidad">
+            <button type="button" data-cant="1" aria-label="Más">+</button>
+          </div>
+          <button class="btn btn-bioma btn-lg flex-grow-1 btn-magico" type="submit" id="btn-agregar"><i class="bi bi-bag-plus"></i> Agregar al carrito</button>
         </div>
+        <p class="stock-aviso" id="stock-aviso" aria-live="polite">{% if producto.stock_total <= 5 %}Quedan pocas unidades.{% endif %}</p>
       </form>
     {% else %}
-      <div class="alert alert-warning fw-bold">Producto agotado temporalmente</div>
+      <div class="alert alert-warning fw-semibold">Producto agotado temporalmente. Escríbenos y te avisamos cuando regrese.</div>
     {% endif %}
+
+    {% if site_whatsapp_url %}
+    <a class="btn btn-bioma-outline w-100 mb-3" target="_blank" rel="noopener" data-wa-producto
+       href="{{ site_whatsapp_url }}" data-wa-base="{{ site_whatsapp_number }}" data-wa-texto="Hola {{ site_name }}, quiero información sobre: {{ producto.nombre }}">
+      <i class="bi bi-whatsapp"></i> Preguntar por WhatsApp
+    </a>
+    {% endif %}
+
+    {% if user.is_authenticated %}
+    <form method="post" action="{% url 'catalog:alternar_deseo' producto.id %}" class="mb-3">
+      {% csrf_token %}
+      <button class="btn btn-link p-0 deseo-boton" type="submit"><i class="bi bi-heart{% if en_deseos %}-fill{% endif %}"></i> {% if en_deseos %}Quitar de mi lista de deseos{% else %}Guardar en mi lista de deseos{% endif %}</button>
+    </form>
+    {% endif %}
+
+    <ul class="garantias">
+      <li><i class="bi bi-whatsapp"></i> Confirmas y pagas con un asesor por WhatsApp</li>
+      <li><i class="bi bi-truck"></i> Envíos a todo el país</li>
+      <li><i class="bi bi-shield-check"></i> Cambios y garantía según la ley</li>
+    </ul>
+
+    {% if producto.modo_uso %}
+    <section class="modo-uso">
+      <h2 class="h6">Modo de uso y conservación</h2>
+      <p class="mb-0">{{ producto.modo_uso|linebreaksbr }}</p>
+    </section>
+    {% endif %}
+    {% if config.aviso_salud %}<p class="aviso-salud"><i class="bi bi-info-circle"></i> {{ config.aviso_salud }}</p>{% endif %}
   </div>
 </div>
 
-<!-- PRODUCTOS RELACIONADOS -->
 {% if relacionados %}
-<hr class="my-5">
-<h3 class="fw-bold mb-4" style="color: #20371A;">También te puede interesar</h3>
-<div class="row g-4">
-  {% for rel in relacionados %}
-    <div class="col-6 col-md-3">
-      <div class="card card-producto h-100 border-0 shadow-sm">
-        {% with rel.imagenes.first as img %}
-          {% if img %}
-            <img src="{{ img.imagen.url }}" class="card-img-top" style="height: 200px; width: 100%; object-fit: contain; background-color: #f8f9fa; padding: 10px;" alt="{{ rel.nombre }}">
-          {% else %}
-            <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
-              <span class="text-muted">Sin imagen</span>
-            </div>
-          {% endif %}
-        {% endwith %}
-        <div class="card-body">
-          <h6 class="fw-bold" style="color: #20371A;">{{ rel.nombre }}</h6>
-          <p class="text-success fw-bold mb-2">${{ rel.precio|floatformat:0 }}</p>
-          <a href="{{ rel.get_absolute_url }}" class="btn btn-outline-success btn-sm w-100">Ver producto</a>
-        </div>
-      </div>
-    </div>
-  {% endfor %}
-</div>
-{% endif %}
-
-<!-- RESEÑAS -->
-<hr class="my-5">
-<h3 class="fw-bold mb-4" style="color: #20371A;">Reseñas de {{ producto.nombre }}</h3>
-
-{% if producto.resenas.exists %}
-  <div class="row g-4 mb-4">
-    {% for r in producto.resenas.all %}
-      {% if r.aprobada or user.is_staff %}
-        <div class="col-md-6">
-          <div class="card border-0 shadow-sm h-100">
-            <div class="card-body p-4">
-              <div class="d-flex justify-content-between align-items-center mb-3">
-                <div class="d-flex align-items-center">
-                  <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px; font-weight: bold;">
-                    {{ r.usuario.username|first|upper }}
-                  </div>
-                  <strong>{{ r.usuario.username }}</strong>
-                </div>
-                <span class="text-warning fs-5">{% for i in "12345"|make_list %}{% if forloop.counter <= r.puntuacion %}★{% else %}☆{% endif %}{% endfor %}</span>
-              </div>
-              <p class="mb-3">{{ r.comentario }}</p>
-              
-              <!-- IMAGEN DE LA RESEÑA -->
-              {% if r.foto %}
-                <div class="mt-2">
-                  <img src="{{ r.foto.url }}" data-zoom="{{ r.foto.url }}" class="rounded shadow-sm" style="max-height: 150px; max-width: 100%; object-fit: cover; cursor: zoom-in;">
-                </div>
-              {% endif %}
-              
-              {% if not r.aprobada %}
-                <small class="text-muted fst-italic d-block mt-2">(Pendiente de aprobación)</small>
-              {% endif %}
-            </div>
-          </div>
-        </div>
-      {% endif %}
-    {% endfor %}
+<section class="seccion">
+  <h2 class="seccion__titulo">También te puede interesar</h2>
+  <div class="row g-3 g-lg-4">
+    {% for producto in relacionados %}<div class="col-6 col-md-3">{% include "includes/producto_card.html" %}</div>{% endfor %}
   </div>
-{% else %}
-  <p class="text-muted">Aún no hay reseñas para este producto. ¡Sé el primero en opinar!</p>
+</section>
 {% endif %}
 
-{% if user.is_authenticated %}
-  <div class="card border-0 shadow-sm mt-4">
-    <div class="card-body p-4">
-      <h5 class="fw-bold mb-3">Deja tu reseña</h5>
+<!-- Reseñas -->
+<section class="seccion" id="resenas">
+  <h2 class="seccion__titulo">Reseñas de {{ producto.nombre }}</h2>
+  {% if resenas %}
+    <div class="row g-3 mb-4">
+      {% for r in resenas %}
+        <div class="col-md-6">
+          <article class="resena">
+            <header>
+              <span class="resena__avatar" aria-hidden="true">{{ r.usuario.username|first|upper }}</span>
+              <strong>{{ r.usuario.username }}</strong>
+              <span class="estrellas ms-auto" aria-label="{{ r.puntuacion }} de 5">{{ r.puntuacion|estrellas }}</span>
+            </header>
+            <p>{{ r.comentario }}</p>
+            {% if r.foto %}<img src="{{ r.foto|optimizada:400 }}" data-zoom="{{ r.foto.url }}" alt="Foto de la reseña" loading="lazy" class="resena__foto">{% endif %}
+            {% if not r.aprobada %}<small class="text-muted fst-italic">(Pendiente de aprobación)</small>{% endif %}
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted">Aún no hay reseñas para este producto. Sé la primera persona en opinar.</p>
+  {% endif %}
+
+  {% if user.is_authenticated %}
+    <div class="card"><div class="card-body p-4">
+      <h3 class="h5 mb-3">Deja tu reseña</h3>
       <form method="post" action="{% url 'catalog:crear_resena' producto.slug %}" enctype="multipart/form-data">
         {% csrf_token %}
         <div class="row g-3">
           <div class="col-md-6">
-            <label class="form-label text-muted small">Calificación</label>
-            <select name="puntuacion" class="form-select" required>
-              <option value="5">★★★★★ (5)</option>
-              <option value="4">★★★★☆ (4)</option>
-              <option value="3">★★★☆☆ (3)</option>
-              <option value="2">★★☆☆☆ (2)</option>
-              <option value="1">★☆☆☆☆ (1)</option>
+            <label class="form-label small" for="id_puntuacion">Calificación</label>
+            <select name="puntuacion" id="id_puntuacion" class="form-select" required>
+              <option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option><option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option><option value="1">★☆☆☆☆ (1)</option>
             </select>
           </div>
           <div class="col-md-6">
-            <label class="form-label text-muted small">Foto (opcional)</label>
-            <input type="file" name="foto" class="form-control" accept="image/*">
+            <label class="form-label small" for="id_foto">Foto (opcional)</label>
+            <input type="file" name="foto" id="id_foto" class="form-control" accept="image/*">
           </div>
           <div class="col-12">
-            <label class="form-label text-muted small">Comentario</label>
-            <textarea name="comentario" class="form-control" rows="3" placeholder="Cuéntanos tu experiencia..." required></textarea>
+            <label class="form-label small" for="id_comentario">Comentario</label>
+            <textarea name="comentario" id="id_comentario" class="form-control" rows="3" placeholder="Cuéntanos tu experiencia..." required></textarea>
           </div>
         </div>
         <button type="submit" class="btn btn-bioma mt-3">Enviar reseña</button>
       </form>
-    </div>
-  </div>
-{% else %}
-  <div class="alert alert-info mt-4">
-    <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="fw-bold">Inicia sesión</a> para dejar una reseña.
-  </div>
-{% endif %}
+    </div></div>
+  {% else %}
+    <div class="alert alert-info"><a href="{% url 'accounts:login' %}?next={{ request.path }}" class="fw-bold">Inicia sesión</a> para dejar una reseña.</div>
+  {% endif %}
+</section>
 {% endblock %}

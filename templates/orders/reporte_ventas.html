@@ -1,11 +1,13 @@
 {% extends "base.html" %}
+{% load tienda %}
+{% block title %}Reporte de ventas · {{ site_name }}{% endblock %}
 {% block content %}
-<h3>Reporte de ventas</h3>
-<p class="fs-4 precio">Total confirmado: ${{ total_ventas|floatformat:0 }}</p>
+<h1 class="h3">Reporte de ventas</h1>
+<p class="fs-4 precio">Total confirmado: {{ total_ventas|cop }}</p>
 
-<h5>Productos más vendidos</h5>
-<table class="table">
-  <thead><tr><th>Producto</th><th>Unidades</th></tr></thead>
+<h2 class="h5 mt-4">Productos más vendidos</h2>
+<div class="table-responsive"><table class="table tabla-bioma">
+  <thead><tr><th scope="col">Producto</th><th scope="col">Unidades</th></tr></thead>
   <tbody>
   {% for p in top_productos %}
     <tr><td>{{ p.nombre_producto }}</td><td>{{ p.unidades }}</td></tr>
@@ -13,15 +15,15 @@
     <tr><td colspan="2">Aún no hay ventas confirmadas.</td></tr>
   {% endfor %}
   </tbody>
-</table>
+</table></div>
 
-<h5>Pedidos por estado</h5>
-<table class="table">
-  <thead><tr><th>Estado</th><th>Cantidad</th></tr></thead>
+<h2 class="h5 mt-4">Pedidos por estado</h2>
+<div class="table-responsive"><table class="table tabla-bioma">
+  <thead><tr><th scope="col">Estado</th><th scope="col">Cantidad</th></tr></thead>
   <tbody>
   {% for e in pedidos_por_estado %}
     <tr><td>{{ e.estado }}</td><td>{{ e.total }}</td></tr>
   {% endfor %}
   </tbody>
-</table>
+</table></div>
 {% endblock %}

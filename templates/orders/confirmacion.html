@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load tienda %}
+{% block title %}Pedido #{{ pedido.id }} registrado · {{ site_name }}{% endblock %}
+{% block content %}
+<ol class="pasos" aria-label="Pasos">
+  <li class="hecho">Carrito</li><li class="hecho">Tus datos</li><li class="activo">Confirmar por WhatsApp</li>
+</ol>
+
+<div class="confirmacion">
+  <div class="confirmacion__icono" aria-hidden="true"><i class="bi bi-check2-circle"></i></div>
+  <h1 class="h3">Pedido #{{ pedido.id }} registrado</h1>
+  <p class="lead mb-2">Falta un paso: envía el resumen por WhatsApp para que un asesor lo confirme.</p>
+
+  {% if pedido.estado == "pendiente_pago" %}
+    <a id="btn-whatsapp" class="btn btn-bioma btn-lg btn-magico" href="{{ whatsapp_url }}" target="_blank" rel="noopener"
+       {% if abrir_solo %}data-abrir-solo="1"{% endif %}><i class="bi bi-whatsapp"></i> Abrir WhatsApp con mi pedido</a>
+    {% if abrir_solo %}<p class="small text-muted mt-2" id="aviso-auto" aria-live="polite">Abriremos WhatsApp en <b id="cuenta">4</b> segundos. <button type="button" class="btn btn-link btn-sm p-0" id="cancelar-auto">Cancelar</button></p>{% endif %}
+  {% else %}
+    <p class="alert alert-info d-inline-block">Estado actual: <b>{{ pedido.get_estado_display }}</b></p>
+  {% endif %}
+
+  <div class="resumen text-start mt-4">
+    <h2 class="h5">Resumen del pedido</h2>
+    <ul class="resumen__items">
+      {% for item in pedido.items.all %}
+      <li><span>{{ item.nombre_producto }}{% if item.variante_nombre %} <small class="text-muted">({{ item.variante_nombre }})</small>{% endif %} <b>x{{ item.cantidad }}</b></span><span>{{ item.subtotal|cop }}</span></li>
+      {% endfor %}
+    </ul>
+    <dl class="resumen__lineas">
+      <div><dt>Subtotal</dt><dd>{{ pedido.subtotal|cop }}</dd></div>
+      {% if pedido.descuento %}<div><dt>Descuento{% if pedido.cupon_codigo %} ({{ pedido.cupon_codigo }}){% endif %}</dt><dd>-{{ pedido.descuento|cop }}</dd></div>{% endif %}
+      <div><dt>Envío</dt><dd>Lo confirma el asesor</dd></div>
+    </dl>
+    <p class="resumen__total"><span>Total</span><strong>{{ pedido.total|cop }}</strong></p>
+    <p class="small mb-1"><b>Entrega:</b> {{ pedido.direccion_envio }}, {{ pedido.ciudad }}</p>
+    <p class="small mb-0"><b>Contacto:</b> {{ pedido.nombre_contacto }} · {{ pedido.telefono }}</p>
+  </div>
+
+  <p class="mt-4"><a href="{% url 'orders:mis_pedidos' %}">Ver mis pedidos</a> · <a href="{% url 'catalog:producto_lista' %}">Seguir comprando</a></p>
+</div>
+{% endblock %}

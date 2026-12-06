@@ -1,0 +1,20 @@
+<!-- Aviso de cookies: aparece hasta que la persona elige; se puede reabrir desde el pie -->
+<div id="cookieBanner" class="cookie-banner" role="dialog" aria-live="polite" aria-labelledby="cookieTitle" hidden>
+  <button type="button" class="cookie-banner__close" data-cookie-necessary aria-label="Cerrar y usar solo cookies necesarias">&times;</button>
+  <p id="cookieTitle" class="cookie-banner__title">Tu privacidad</p>
+  <p class="cookie-banner__text">
+    Usamos cookies necesarias para que la tienda funcione (sesión, carrito y seguridad). Hoy no usamos cookies de análisis ni de publicidad.
+    {% for p in paginas_legales %}{% if p.slug == "politica-de-cookies" %}Conoce más en nuestra <a href="{{ p.get_absolute_url }}">{{ p.titulo }}</a>.{% endif %}{% endfor %}
+  </p>
+  <div class="cookie-banner__prefs" id="cookiePrefs" hidden>
+    <label class="cookie-pref"><input type="checkbox" checked disabled> <span><strong>Necesarias</strong> · siempre activas</span></label>
+    <label class="cookie-pref"><input type="checkbox" id="cookieAnalytics"> <span><strong>Análisis</strong> · nos ayudan a mejorar la tienda (si se activan)</span></label>
+    <label class="cookie-pref"><input type="checkbox" id="cookieMarketing"> <span><strong>Publicidad</strong> · anuncios según tus intereses (si se activan)</span></label>
+  </div>
+  <div class="cookie-banner__actions">
+    <button type="button" class="btn btn-bioma btn-sm" data-cookie-accept>Aceptar todas</button>
+    <button type="button" class="btn btn-bioma-outline btn-sm" data-cookie-necessary>Solo necesarias</button>
+    <button type="button" class="btn btn-link btn-sm" id="cookieConfigure" aria-expanded="false" aria-controls="cookiePrefs">Configurar</button>
+    <button type="button" class="btn btn-bioma btn-sm" id="cookieSave" hidden>Guardar mi elección</button>
+  </div>
+</div>

@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "apps.payments",
     "apps.promotions",
     "apps.support",
+    "apps.storefront",
 ]
 
 MIDDLEWARE = [
@@ -64,6 +65,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.tenants.context_processors.current_tenant",
+                "apps.storefront.context_processors.storefront",
                 "apps.cart.context_processors.cart",
             ],
         },
@@ -171,6 +173,22 @@ NEQUI_MOCK_DELAY = config("NEQUI_MOCK_DELAY", default=8, cast=int)
 # Marca / diseño (BIOMA)
 BRAND_COLOR_VERDE_SELVA = "#20371A"
 BRAND_COLOR_FONDO = "#FFFFFF"
+
+# ---- Tienda: pago y contacto por WhatsApp ----
+# Respaldo global del número de WhatsApp (con indicativo, solo dígitos, ej. 573001234567).
+# Cada tienda (Tenant) puede definir el suyo en el admin; este valor se usa si el Tenant no tiene.
+SITE_WHATSAPP_NUMBER = config("SITE_WHATSAPP_NUMBER", default="")
+SITE_URL = config("SITE_URL", default="")
+
+# ---- Micelio (bot de la tienda) ----
+# El bot funciona sin ninguna clave (motor de reglas + catálogo). Si se define OPENROUTER_API_KEY
+# y BOT_LLM_ENABLED=True, las preguntas que el motor no entiende se envían al modelo indicado.
+BOT_LLM_ENABLED = config("BOT_LLM_ENABLED", default=False, cast=bool)
+BOT_LLM_MODEL = config("BOT_LLM_MODEL", default="openai/gpt-4o-mini")
+BOT_LLM_TIMEOUT = config("BOT_LLM_TIMEOUT", default=8, cast=int)
+BOT_MAX_MENSAJES_POR_MINUTO = config("BOT_MAX_MENSAJES_POR_MINUTO", default=20, cast=int)
+
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "bioma"}}
 
 # Hugging Face
 HF_TOKEN = config("HF_TOKEN", default="")

@@ -1,283 +1,92 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="es">
+{% load static tienda %}<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BIOMA - Productos Naturales</title>
-    
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- CSS Personalizado -->
+    <title>{% block title %}{{ site_name }} · Productos naturales{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}{{ site_name }}: hongos funcionales, comestibles y productos naturales cultivados con raíz y conciencia. Pedido y pago directo por WhatsApp.{% endblock %}">
+    <meta name="theme-color" content="#20371A">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <meta property="og:site_name" content="{{ site_name }}">
+    <meta property="og:locale" content="es_CO">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}{{ site_name }} · Productos naturales{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Hongos y productos naturales con raíz y conciencia.{% endblock %}">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'img/og-bioma.jpg' %}{% endblock %}">
+    <meta name="twitter:card" content="summary_large_image">
+    {% block canonical %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">{% endblock %}
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+
+    <!-- Modo claro/oscuro: se aplica antes de pintar para evitar el parpadeo -->
+    <script>try{var t=localStorage.getItem("bioma-tema");if(t==="dark"||t==="light"){document.documentElement.setAttribute("data-bs-theme",t);}}catch(e){}</script>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{% static 'css/bioma.css' %}">
+    <link rel="stylesheet" href="{% static 'css/tienda.css' %}">
+    <link rel="stylesheet" href="{% static 'css/magia.css' %}">
+    <link rel="stylesheet" href="{% static 'css/micelio.css' %}">
+    <link rel="stylesheet" href="{% static 'css/tema.css' %}">
+    {% block extra_css %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-    <!-- FONDO DE PARTÍCULAS -->
-    <canvas id="bg-particles"></canvas>
+    <!-- FONDO DE PARTÍCULAS (se conserva) + capas psicodélicas -->
+    <canvas id="bg-particles" aria-hidden="true"></canvas>
+    <div class="magia-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 
-    <!-- CONTENIDO PRINCIPAL -->
     <div id="main-content">
-        <!-- NAVBAR -->
-        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom py-3">
-            <div class="container d-flex align-items-center">
-                <a class="navbar-brand d-flex align-items-center me-4" href="{% url 'catalog:home' %}">
-    <img src="{% static 'img/logo-solo.png' %}" alt="BIOMA Logo" style="height: 75px; width: auto; margin-right: 10px;">
-    <span style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-weight: 800; font-size: 2.2rem; color: #20371A; letter-spacing: 3px; line-height: 1;">BIOMA</span>
-</a>
-                
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+        {% if config.anuncio_activo and config.anuncio_texto %}
+        <div class="announce" role="note"><span>{{ config.anuncio_texto }}</span></div>
+        {% endif %}
 
-                <div class="collapse navbar-collapse" id="navbarNav">
-                    <form class="d-flex mx-auto" role="search" action="{% url 'catalog:producto_lista' %}" method="get">
-                        <input class="form-control me-2" type="search" name="q" placeholder="Buscar productos..." aria-label="Search">
-                        <button class="btn btn-bioma" type="submit">Buscar</button>
-                    </form>
+        {% include "includes/navbar.html" %}
 
-                    <ul class="navbar-nav ms-auto align-items-center">
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'catalog:lista_deseos' %}">♡ Deseos</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'cart:ver_carrito' %}">🛒 Carrito <span class="badge bg-dark">{{ cart|length }}</span></a>
-                        </li>
-                        {% if user.is_authenticated %}
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'accounts:perfil' %}">{{ user.username }}</a>
-                            </li>
-                            <li class="nav-item">
-                                <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
-    {% csrf_token %}
-    <button type="submit" class="nav-link btn btn-link text-decoration-none" style="color: #6c757d;">Salir</button>
-</form>
-                            </li>
-                        {% else %}
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'accounts:login' %}">Iniciar sesión</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="btn btn-outline-dark ms-2" href="{% url 'accounts:registro' %}">Crear cuenta</a>
-                            </li>
-                        {% endif %}
-                    </ul>
+        {% if messages %}
+        <div class="container mt-3 alerts-container" role="status">
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
                 </div>
-            </div>
-        </nav>
-
-        <!-- MENSAJES (Alertas) -->
-        <div class="container mt-3">
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                {% endfor %}
-            {% endif %}
+            {% endfor %}
         </div>
+        {% endif %}
 
-        <!-- BLOQUE DE CONTENIDO -->
-        <main class="container py-4">
-            {% block content %}
-            {% endblock %}
+        <main id="contenido" class="{% block main_class %}container py-4{% endblock %}">
+            {% block content %}{% endblock %}
         </main>
 
-        <!-- FOOTER -->
-        <footer class="text-center py-4 mt-5 text-muted">
-    <p class="mb-2">&copy; 2026 BIOMA · Hecho con raíces 🌱</p>
-    <div class="d-flex justify-content-center gap-3">
-        <a href="{% url 'catalog:privacidad' %}" class="text-decoration-none text-muted">Política de privacidad</a>
-        <span>·</span>
-        <a href="{% url 'catalog:terminos' %}" class="text-decoration-none text-muted">Términos y condiciones</a>
-    </div>
-</footer>
+        {% include "includes/footer.html" %}
     </div>
 
-    <!-- HONGO FLOTANTE -->
-    <div id="hongo-flotante" class="animar">🍄</div>
+    {% include "includes/botones_flotantes.html" %}
+    {% include "includes/micelio.html" %}
+    {% include "includes/cookie_banner.html" %}
 
-    <div id="hongo-ventana">
-        <div class="hongo-header">Micelio 🍄</div>
-        <div class="hongo-mensajes" id="hongo-mensajes">
-            <div class="hongo-mensaje bot">Hola, soy Micelio, el experto en hongos de BIOMA. ¿En qué puedo ayudarte hoy?</div>
+    <!-- Zoom de imágenes (cualquier <img data-zoom>) -->
+    <div class="modal fade" id="imageZoomModal" tabindex="-1" aria-label="Imagen ampliada" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content bg-transparent border-0">
+          <div class="modal-body text-center p-0 position-relative">
+            <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Cerrar" style="z-index:10;"></button>
+            <img id="zoomedImage" src="" alt="" class="img-fluid rounded shadow-lg" style="max-height:90vh;">
+          </div>
         </div>
-        <div class="hongo-input-container">
-            <input type="text" class="hongo-input" id="hongo-input" placeholder="Escribe tu mensaje...">
-            <button class="hongo-btn-enviar" id="hongo-btn-enviar">➤</button>
-        </div>
-    </div>
-
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- Script de Partículas -->
-    <script src="{% static 'js/particles.js' %}"></script>
-
-    <!-- Script del Hongo Arrastrable -->
-    <script>
-document.addEventListener("DOMContentLoaded", function() {
-    const hongo = document.getElementById("hongo-flotante");
-    const ventana = document.getElementById("hongo-ventana");
-    
-    let isDragging = false;
-    let hasMoved = false;
-    let offsetX, offsetY;
-    let startX, startY;
-
-    hongo.addEventListener("mousedown", startDrag);
-    hongo.addEventListener("touchstart", startDrag, {passive: false});
-
-    function startDrag(e) {
-        if (e.type === "touchstart") e.preventDefault();
-        isDragging = true;
-        hasMoved = false;
-        hongo.classList.remove("animar");
-
-        const rect = hongo.getBoundingClientRect();
-        const clientX = e.type === "touchstart" ? e.touches[0].clientX : e.clientX;
-        const clientY = e.type === "touchstart" ? e.touches[0].clientY : e.clientY;
-        
-        startX = clientX;
-        startY = clientY;
-        offsetX = clientX - rect.left;
-        offsetY = clientY - rect.top;
-
-        document.addEventListener("mousemove", onDrag);
-        document.addEventListener("touchmove", onDrag, {passive: false});
-        document.addEventListener("mouseup", stopDrag);
-        document.addEventListener("touchend", stopDrag);
-    }
-
-    function onDrag(e) {
-        if (!isDragging) return;
-        
-        const clientX = e.type === "touchmove" ? e.touches[0].clientX : e.clientX;
-        const clientY = e.type === "touchmove" ? e.touches[0].clientY : e.clientY;
-
-        // Si se movió más de 5px, es un arrastre
-        if (Math.abs(clientX - startX) > 5 || Math.abs(clientY - startY) > 5) {
-            hasMoved = true;
-        }
-
-        if (hasMoved) {
-            hongo.style.left = (clientX - offsetX) + "px";
-            hongo.style.top = (clientY - offsetY) + "px";
-            hongo.style.bottom = "auto";
-            hongo.style.right = "auto";
-            
-            if (ventana.style.display === "flex") {
-                posicionarVentana(clientX, clientY);
-            }
-        }
-    }
-
-    function stopDrag() {
-        if (!isDragging) return;
-        isDragging = false;
-
-        document.removeEventListener("mousemove", onDrag);
-        document.removeEventListener("touchmove", onDrag);
-        document.removeEventListener("mouseup", stopDrag);
-        document.removeEventListener("touchend", stopDrag);
-
-        // Si NO se movió (fue un clic real), alternar la ventana
-        if (!hasMoved) {
-            if (ventana.style.display === "flex") {
-                ventana.style.display = "none";
-            } else {
-                ventana.style.display = "flex";
-                const rect = hongo.getBoundingClientRect();
-                posicionarVentana(rect.left, rect.top);
-            }
-        }
-        hongo.classList.add("animar");
-    }
-
-    // Cerrar al hacer clic fuera del recuadro
-    document.addEventListener("click", function(e) {
-        if (ventana.style.display === "flex" && !ventana.contains(e.target) && !hongo.contains(e.target)) {
-            ventana.style.display = "none";
-        }
-    });
-
-    function posicionarVentana(x, y) {
-        let posX = x - 150;
-        let posY = y - 460;
-
-        if (posX < 10) posX = 10;
-        if (posX + 350 > window.innerWidth) posX = window.innerWidth - 360;
-        if (posY < 10) posY = y + 90;
-
-        ventana.style.left = posX + "px";
-        ventana.style.top = posY + "px";
-        ventana.style.bottom = "auto";
-        ventana.style.right = "auto";
-    }
-
-    document.getElementById("hongo-btn-enviar").addEventListener("click", function() {
-        const input = document.getElementById("hongo-input");
-        const texto = input.value.trim();
-        if (!texto) return;
-
-        const mensajes = document.getElementById("hongo-mensajes");
-        mensajes.innerHTML += `<div class="hongo-mensaje usuario" style="background-color: #20371A; color: white; margin-left: auto; border-bottom-right-radius: 0; padding: 10px 15px; border-radius: 15px; margin-bottom: 10px; max-width: 80%;">${texto}</div>`;
-        input.value = "";
-        mensajes.scrollTop = mensajes.scrollHeight;
-
-        const csrfToken = document.cookie.split('; ').find(row => row.startsWith('csrftoken'))?.split('=')[1];
-
-        fetch("/soporte/api/chat/", {
-            method: "POST",
-            headers: {"Content-Type": "application/json", "X-CSRFToken": csrfToken},
-            body: JSON.stringify({ mensaje: texto })
-        })
-        .then(res => res.json())
-        .then(data => {
-            mensajes.innerHTML += `<div class="hongo-mensaje bot" style="background-color: #e9ecef; color: #333; margin-right: auto; border-bottom-left-radius: 0; padding: 10px 15px; border-radius: 15px; margin-bottom: 10px; max-width: 80%;">${data.respuesta}</div>`;
-            mensajes.scrollTop = mensajes.scrollHeight;
-        })
-        .catch(() => {
-            mensajes.innerHTML += `<div class="hongo-mensaje bot" style="background-color: #e9ecef; color: #333;">Error de conexión.</div>`;
-        });
-    });
-});
-</script>
-
-
-
-<!-- MODAL BOOTSTRAP PARA ZOOM DE IMAGEN -->
-<div class="modal fade" id="imageZoomModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-xl">
-    <div class="modal-content bg-transparent border-0">
-      <div class="modal-body text-center p-0 position-relative">
-        <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Cerrar" style="z-index: 10;"></button>
-        <img id="zoomedImage" src="" class="img-fluid rounded shadow-lg" style="max-height: 90vh;">
       </div>
     </div>
-  </div>
-</div>
 
-<script>
-document.addEventListener("DOMContentLoaded", function() {
-    var modalElement = document.getElementById('imageZoomModal');
-    var zoomedImage = document.getElementById('zoomedImage');
-    
-    // Si el modal existe
-    if (modalElement) {
-        var imageModal = new bootstrap.Modal(modalElement);
-        
-        // Buscar todas las imágenes que tengan el atributo data-zoom
-        document.querySelectorAll('[data-zoom]').forEach(function(img) {
-            img.style.cursor = 'zoom-in';
-            img.addEventListener('click', function(e) {
-                e.preventDefault(); // Evita que el enlace se abra
-                zoomedImage.src = this.getAttribute('data-zoom') || this.src;
-                imageModal.show(); // Abre el modal de Bootstrap
-            });
-        });
-    }
-});
-</script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/particles.js' %}"></script>
+    <script src="{% static 'js/tienda.js' %}" defer></script>
+    <script src="{% static 'js/magia.js' %}" defer></script>
+    <script src="{% static 'js/tema-pixel.js' %}" defer></script>
+    <script src="{% static 'js/pie.js' %}" defer></script>
+    <script src="{% static 'js/micelio.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>

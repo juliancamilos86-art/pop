@@ -1,36 +1,58 @@
 {% extends "base.html" %}
+{% load tienda %}
+{% block title %}Tu carrito · {{ site_name }}{% endblock %}
 {% block content %}
-<h3>Tu carrito</h3>
+<h1 class="h3 mb-4">Tu carrito</h1>
 {% if carrito %}
-<table class="table align-middle">
-  <thead><tr><th>Producto</th><th>Precio</th><th>Cantidad</th><th>Subtotal</th><th></th></tr></thead>
-  <tbody>
-  {% for item in carrito %}
-    <tr>
-      <td>{{ item.producto.nombre }}</td>
-      <td>${{ item.producto.precio|floatformat:0 }}</td>
-      <td>
-        <form method="post" action="{% url 'cart:actualizar' item.producto.id %}" class="d-flex">
+<div class="row g-4">
+  <div class="col-lg-8">
+    <ul class="carrito-lista">
+      {% for item in carrito %}
+      <li class="carrito-item{% if not item.disponible %} carrito-item--aviso{% endif %}">
+        <a href="{{ item.producto.get_absolute_url }}" class="carrito-item__img" aria-hidden="true" tabindex="-1">
+          {% if item.imagen %}<img src="{{ item.imagen|optimizada:200 }}" alt="" loading="lazy" width="96" height="96">{% else %}<i class="bi bi-flower2"></i>{% endif %}
+        </a>
+        <div class="carrito-item__info">
+          <a href="{{ item.producto.get_absolute_url }}" class="carrito-item__nombre">{{ item.producto.nombre }}</a>
+          {% if item.variante %}<span class="text-muted small d-block">{{ item.variante.nombre }}: {{ item.variante.valor }}</span>{% endif %}
+          <span class="small">
+            {{ item.precio|cop }}{% if item.tiene_descuento %} <s class="precio-antes">{{ item.precio_lista|cop }}</s>{% endif %}
+          </span>
+          {% if not item.disponible %}<span class="text-danger small d-block">Solo hay {{ item.stock }} disponible{{ item.stock|pluralize }}. Ajusta la cantidad.</span>{% endif %}
+        </div>
+        <form method="post" action="{% url 'cart:actualizar' item.key %}" class="carrito-item__cant">
           {% csrf_token %}
-          <input type="number" name="cantidad" value="{{ item.cantidad }}" min="1" class="form-control form-control-sm" style="width:70px">
-          <button class="btn btn-sm btn-bioma-outline ms-1">Actualizar</button>
+          <label class="visually-hidden" for="cant-{{ forloop.counter }}">Cantidad de {{ item.producto.nombre }}</label>
+          <input id="cant-{{ forloop.counter }}" type="number" name="cantidad" value="{{ item.cantidad }}" min="1" max="{{ item.stock }}" class="form-control form-control-sm" inputmode="numeric">
+          <button class="btn btn-sm btn-bioma-outline">Actualizar</button>
         </form>
-      </td>
-      <td>${{ item.total_precio|floatformat:0 }}</td>
-      <td>
-        <form method="post" action="{% url 'cart:eliminar' item.producto.id %}">
-          {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Quitar</button>
+        <p class="carrito-item__subtotal">{{ item.subtotal|cop }}</p>
+        <form method="post" action="{% url 'cart:eliminar' item.key %}" class="carrito-item__quitar">
+          {% csrf_token %}<button class="btn btn-sm btn-link text-danger" aria-label="Quitar {{ item.producto.nombre }}"><i class="bi bi-trash"></i></button>
         </form>
-      </td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
-<div class="text-end">
-  <h5>Total: ${{ carrito.total|floatformat:0 }}</h5>
-  <a href="{% url 'orders:checkout' %}" class="btn btn-bioma btn-lg">Ir a pagar</a>
+      </li>
+      {% endfor %}
+    </ul>
+    <a href="{% url 'catalog:producto_lista' %}" class="btn btn-link ps-0"><i class="bi bi-arrow-left"></i> Seguir comprando</a>
+  </div>
+  <aside class="col-lg-4">
+    <div class="resumen">
+      <h2 class="h5">Resumen</h2>
+      <dl class="resumen__lineas">
+        <div><dt>Subtotal</dt><dd>{{ carrito.total|cop }}</dd></div>
+        <div><dt>Envío</dt><dd>Lo confirma el asesor</dd></div>
+      </dl>
+      <p class="resumen__total"><span>Total</span><strong>{{ carrito.total|cop }}</strong></p>
+      <a href="{% url 'orders:checkout' %}" class="btn btn-bioma btn-lg w-100 btn-magico"><i class="bi bi-whatsapp"></i> Continuar y pedir por WhatsApp</a>
+      <p class="small text-muted mt-3 mb-0">{{ config.instrucciones_pago }}</p>
+    </div>
+  </aside>
 </div>
 {% else %}
-<p>Tu carrito está vacío. <a href="{% url 'catalog:producto_lista' %}">Ver productos</a></p>
+<div class="vacio">
+  <i class="bi bi-bag"></i>
+  <p class="lead">Tu carrito está vacío.</p>
+  <a href="{% url 'catalog:producto_lista' %}" class="btn btn-bioma">Ver productos</a>
+</div>
 {% endif %}
 {% endblock %}

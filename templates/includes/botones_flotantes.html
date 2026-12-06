@@ -1,0 +1,9 @@
+{% load static %}
+<div class="botones-flotantes">
+  <button type="button" class="back-top" data-back-top aria-label="Volver arriba"><i class="bi bi-arrow-up"></i></button>
+  {% if site_whatsapp_url %}
+  <a href="{{ site_whatsapp_url }}" target="_blank" rel="noopener" class="social-btn social-btn--whatsapp" aria-label="Escríbenos por WhatsApp">
+    <img src="{% static 'img/whatsapp.svg' %}" alt="" width="30" height="30">
+  </a>
+  {% endif %}
+</div>

@@ -20,6 +20,10 @@ class Conversacion(TenantAwareModel):
     escalada_a_humano = models.BooleanField(default=False)
     resuelta = models.BooleanField(default=False)
     creado_en = models.DateTimeField(auto_now_add=True)
+    actualizado_en = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-actualizado_en"]
 
     def __str__(self):
         return f"Conversación #{self.pk}"
@@ -34,7 +38,8 @@ class Mensaje(models.Model):
     conversacion = models.ForeignKey(Conversacion, on_delete=models.CASCADE, related_name="mensajes")
     origen = models.CharField(max_length=10, choices=Origen.choices)
     texto = models.TextField()
+    meta = models.JSONField(default=dict, blank=True, help_text="Tarjetas de producto, sugerencias y acciones que mostró el bot.")
     creado_en = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ["creado_en"]
+        ordering = ["creado_en", "id"]

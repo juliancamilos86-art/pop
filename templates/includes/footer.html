@@ -1,0 +1,69 @@
+{% load static %}
+<footer class="site-footer" id="pie">
+  <div class="site-footer__micelio" aria-hidden="true"></div>
+  <div class="container">
+    <div class="row g-4 py-5">
+      <div class="col-lg-4">
+        <a class="brand brand--pie" href="{% url 'catalog:home' %}">
+          <img class="brand__logo brand__logo--dia" src="{% static 'img/logo-nav.png' %}" alt="" width="75" height="90" loading="lazy">
+          <img class="brand__logo brand__logo--noche" src="{% static 'img/logo-nav-claro.png' %}" alt="" width="75" height="90" loading="lazy">
+          <span class="brand__word">{{ site_name|upper }}</span>
+        </a>
+        <p class="mt-3 mb-3 pie-texto">{{ site_tagline|default:"Hongos y productos naturales cultivados con raíz y conciencia." }}</p>
+        <div class="redes">
+          {% if site_whatsapp_url %}<a href="{{ site_whatsapp_url }}" target="_blank" rel="noopener" aria-label="WhatsApp"><img src="{% static 'img/whatsapp.svg' %}" alt="" width="22" height="22"></a>{% endif %}
+          {% if site_instagram_url %}<a href="{{ site_instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram"><img src="{% static 'img/instagram.svg' %}" alt="" width="22" height="22"></a>{% endif %}
+          {% if site_tiktok_url %}<a href="{{ site_tiktok_url }}" target="_blank" rel="noopener" aria-label="TikTok"><i class="bi bi-tiktok" aria-hidden="true"></i></a>{% endif %}
+          {% if site_facebook_url %}<a href="{{ site_facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>{% endif %}
+          {% if site_youtube_url %}<a href="{{ site_youtube_url }}" target="_blank" rel="noopener" aria-label="YouTube"><i class="bi bi-youtube"></i></a>{% endif %}
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-2">
+        <h2 class="pie-titulo">Tienda</h2>
+        <ul class="pie-lista">
+          <li><a href="{% url 'catalog:producto_lista' %}">Catálogo</a></li>
+          {% for c in nav_categorias %}<li><a href="{{ c.get_absolute_url }}">{{ c.nombre }}</a></li>{% endfor %}
+          <li><a href="{% url 'catalog:lista_deseos' %}">Lista de deseos</a></li>
+        </ul>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <h2 class="pie-titulo">Ayuda</h2>
+        <ul class="pie-lista">
+          {% for p in paginas_footer %}<li><a href="{{ p.get_absolute_url }}">{{ p.titulo }}</a></li>{% endfor %}
+          <li><a href="{% url 'storefront:mapa' %}">Mapa del sitio</a></li>
+          <li><button type="button" class="enlace-boton" data-cookie-abrir>Configuración de cookies</button></li>
+          <li><button type="button" class="enlace-boton viaje-toggle" data-viaje-toggle aria-pressed="false" title="Activa colores y movimiento más intensos. Evítalo si eres sensible a las animaciones.">Modo viaje</button></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-3">
+        <h2 class="pie-titulo">Contacto</h2>
+        <ul class="pie-lista pie-lista--contacto">
+          {% if site_whatsapp_url %}<li><i class="bi bi-whatsapp"></i> <a href="{{ site_whatsapp_url }}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></li>{% endif %}
+          {% if site_phone %}<li><i class="bi bi-telephone"></i> {{ site_phone }}</li>{% endif %}
+          {% if site_email %}<li><i class="bi bi-envelope"></i> <a href="mailto:{{ site_email }}">{{ site_email }}</a></li>{% endif %}
+          {% if site_address %}<li><i class="bi bi-geo-alt"></i> {{ site_address }}</li>{% endif %}
+          {% if site_hours %}<li><i class="bi bi-clock"></i> {{ site_hours }}</li>{% endif %}
+        </ul>
+        <form class="boletin" method="post" action="{% url 'storefront:newsletter' %}">
+          {% csrf_token %}
+          <label for="boletin-email" class="pie-titulo mb-2 d-block">Recibe novedades</label>
+          <div class="boletin__fila">
+            <input id="boletin-email" type="email" name="email" class="form-control" placeholder="tu@correo.com" required maxlength="254" autocomplete="email">
+            <button class="btn btn-bioma" type="submit">Unirme</button>
+          </div>
+          <input type="text" name="website" class="trampa" tabindex="-1" autocomplete="off" aria-hidden="true">
+        </form>
+      </div>
+    </div>
+
+    <div class="site-footer__fin">
+      <p class="mb-1">Medios de pago: {% for m in config.lista_medios_pago %}<span class="chip-pago">{{ m }}</span>{% endfor %}</p>
+      <p class="mb-1 aviso-salud-pie">{{ config.aviso_salud }}</p>
+      <p class="mb-0">&copy; {% now "Y" %} {{ config.empresa_razon_social|default:site_name }}{% if config.empresa_nit %} · NIT {{ config.empresa_nit }}{% endif %} · Hecho con raíces</p>
+    </div>
+  </div>
+  <canvas id="pie-noche" class="pie-noche" aria-hidden="true"></canvas>
+</footer>

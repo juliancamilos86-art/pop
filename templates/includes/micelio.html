@@ -1,0 +1,36 @@
+<!-- Micelio: asistente de la tienda (hongo flotante arrastrable) -->
+<div id="micelio" class="micelio"
+     data-api-chat="{% url 'support:api_chat' %}"
+     data-api-estado="{% url 'support:api_estado' %}"
+     data-api-escalar="{% url 'support:api_escalar' %}"
+     data-tienda="{{ site_name }}"
+     data-whatsapp="{{ site_whatsapp_url }}">
+  <button type="button" id="micelio-fab" class="micelio-fab animar" aria-label="Abrir el chat de ayuda con Micelio"
+          aria-expanded="false" aria-controls="micelio-ventana">
+    <span class="micelio-fab__aura" aria-hidden="true"></span>
+    <span class="micelio-fab__icono" aria-hidden="true">🍄</span>
+    <span class="micelio-fab__punto" hidden aria-hidden="true"></span>
+  </button>
+
+  <section id="micelio-ventana" class="micelio-ventana" role="dialog" aria-label="Chat con Micelio" hidden>
+    <header class="micelio-header">
+      <span class="micelio-header__avatar" aria-hidden="true">🍄</span>
+      <div class="micelio-header__titulo">
+        <strong>Micelio</strong>
+        <small id="micelio-estado">Tu guía en el mundo fungi</small>
+      </div>
+      <div class="micelio-header__acciones">
+        {% if site_whatsapp_url %}<a id="micelio-wa" class="micelio-icono" href="{{ site_whatsapp_url }}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp" title="Escribir por WhatsApp"><i class="bi bi-whatsapp"></i></a>{% endif %}
+        <button type="button" class="micelio-icono" data-micelio-reiniciar aria-label="Vaciar la pantalla del chat" title="Vaciar la pantalla"><i class="bi bi-arrow-counterclockwise"></i></button>
+        <button type="button" class="micelio-icono" data-micelio-cerrar aria-label="Cerrar el chat" title="Cerrar"><i class="bi bi-x-lg"></i></button>
+      </div>
+    </header>
+    <div id="micelio-mensajes" class="micelio-mensajes" role="log" aria-live="polite" aria-relevant="additions"></div>
+    <div id="micelio-sugerencias" class="micelio-sugerencias" aria-label="Sugerencias"></div>
+    <form id="micelio-form" class="micelio-form" autocomplete="off">
+      <input type="text" id="micelio-input" class="micelio-input" maxlength="500" placeholder="Escribe tu mensaje..." aria-label="Escribe tu mensaje" required>
+      <button type="submit" class="micelio-enviar" aria-label="Enviar"><i class="bi bi-send-fill"></i></button>
+    </form>
+    <p class="micelio-pie">Asistente automático. No da consejo médico ni pide datos de pago.</p>
+  </section>
+</div>

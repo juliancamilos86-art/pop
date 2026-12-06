@@ -1,0 +1,62 @@
+/*
+ * BIOMA · modo oscuro y selector pixelado
+ * Autor: Julián Camilo Quintero Martínez · Junior Infrastructure Engineer
+ * Fecha: 2026-12-06
+ *
+ * El modo oscuro se activa con data-bs-theme="dark" en <html> (Bootstrap 5.3 adapta sus componentes);
+ * aquí se redefinen las variables de marca. Verde bosque profundo con acentos en salvia clara.
+ */
+[data-bs-theme="dark"] {
+  --bg: #0b140a;
+  --surface: #14231a;
+  --surface-2: #1a2d20;
+  --texto: #e8f0e4;
+  --texto-suave: #a9c0a2;
+  --borde: rgba(207, 227, 196, .17);
+  --sombra: 0 4px 18px rgba(0, 0, 0, .45);
+  --sombra-fuerte: 0 14px 34px rgba(0, 0, 0, .55);
+  --btn-bg: #4A6B41;
+  --btn-bg-hover: #5f8854;
+  --btn-texto: #ffffff;
+  --particulas: #cfe3c4;
+  --bs-body-bg: #0b140a;
+  --bs-body-color: #e8f0e4;
+  --bs-link-color: #b9d6ad;
+  --bs-link-hover-color: #e8f0e4;
+  --bs-border-color: rgba(207, 227, 196, .17);
+  color-scheme: dark;
+}
+[data-bs-theme="dark"] body, [data-bs-theme="dark"] html { background-color: var(--bg); }
+[data-bs-theme="dark"] a { color: #b9d6ad; }
+[data-bs-theme="dark"] .brand__logo--dia, [data-bs-theme="dark"] .hero__img--dia { display: none; }
+[data-bs-theme="dark"] .brand__logo--noche, [data-bs-theme="dark"] .hero__img--noche { display: block; }
+[data-bs-theme="dark"] .hero__img { filter: drop-shadow(0 18px 40px rgba(163, 230, 53, .12)); }
+[data-bs-theme="dark"] .site-header { background: color-mix(in srgb, var(--surface) 88%, transparent); }
+[data-bs-theme="dark"] .announce, [data-bs-theme="dark"] .cuenta-regresiva, [data-bs-theme="dark"] .bloque-final:not(.bloque-final--claro), [data-bs-theme="dark"] .promo-bloque { background: #1d3320; }
+[data-bs-theme="dark"] .etiqueta { background: #2f4d28; }
+[data-bs-theme="dark"] .etiqueta--oferta { background: #c2255c; }
+[data-bs-theme="dark"] .btn-bioma-outline { color: var(--texto); border-color: #7aa06d; }
+[data-bs-theme="dark"] .btn-bioma-outline:hover { background: #4A6B41; color: #fff; }
+[data-bs-theme="dark"] .bloque-final .btn-bioma, [data-bs-theme="dark"] .promo-bloque .btn-bioma { background: #e8f0e4; color: #20371A; }
+[data-bs-theme="dark"] .producto-card__media img[src*="logo"] { background: var(--surface-2); }
+[data-bs-theme="dark"] .producto-card--agotado .producto-card__media img { opacity: .55; }
+[data-bs-theme="dark"] .navbar-toggler-icon { filter: invert(1); }
+[data-bs-theme="dark"] .bg-light { background-color: var(--surface-2) !important; }
+[data-bs-theme="dark"] .magia-aurora { opacity: .4; }
+[data-bs-theme="dark"] .mandala span:nth-child(1) { background: repeating-conic-gradient(from 0deg, rgba(185, 214, 173, .38) 0 4deg, transparent 4deg 10deg); }
+[data-bs-theme="dark"] .social-btn { box-shadow: 0 6px 20px rgba(0, 0, 0, .55); }
+
+/* Pie nocturno (lo dibuja pie.js solo en modo oscuro) */
+[data-bs-theme="dark"] .site-footer { background: linear-gradient(180deg, #0f1c12 0%, #08110a 100%); }
+[data-bs-theme="dark"] .pie-noche { display: block; }
+
+/* Selector claro/oscuro: hongo pixelado dibujado en canvas por tema-pixel.js */
+.bioma-modo {
+  position: relative; width: 72px; height: 36px; padding: 0; margin-inline: .35rem;
+  border: 1.5px solid var(--borde); border-radius: 999px; cursor: pointer; overflow: hidden;
+  background: linear-gradient(180deg, #cfe9f5 0%, #eaf5df 100%);
+  transition: background .4s ease, border-color .3s ease;
+}
+.bioma-modo canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+[data-bs-theme="dark"] .bioma-modo { background: linear-gradient(180deg, #0c1530 0%, #14231a 100%); border-color: rgba(207, 227, 196, .3); }
+.bioma-modo:focus-visible { outline: 3px solid var(--psi-3); outline-offset: 2px; }

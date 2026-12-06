@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ pagina.titulo }} · {{ site_name }}{% endblock %}
+{% block meta_description %}{{ pagina.titulo }} de {{ site_name }}.{% endblock %}
+{% block content %}
+<article class="pagina-info">
+  <nav aria-label="Ruta" class="migas"><a href="{% url 'catalog:home' %}">Inicio</a> <span>/</span> <span>{{ pagina.titulo }}</span></nav>
+  <h1 class="titulo-brillo">{{ pagina.titulo }}</h1>
+  <div class="pagina-info__texto">
+    {% for p in pagina.parrafos %}<p>{{ p|linebreaksbr }}</p>{% endfor %}
+  </div>
+  {% if site_whatsapp_url %}<p class="mt-4"><a class="btn btn-bioma" href="{{ site_whatsapp_url }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> ¿Dudas? Escríbenos</a></p>{% endif %}
+</article>
+{% endblock %}

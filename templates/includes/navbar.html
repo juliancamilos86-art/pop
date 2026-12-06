@@ -1,0 +1,72 @@
+{% load static %}
+<header class="site-header" id="site-header">
+  <nav class="navbar navbar-expand-xl" aria-label="Principal">
+    <div class="container">
+      <a class="navbar-brand brand" href="{% url 'catalog:home' %}" aria-label="{{ site_name }} · Inicio">
+        <img class="brand__logo brand__logo--dia" src="{% static 'img/logo-nav.png' %}" alt="" width="75" height="90">
+        <img class="brand__logo brand__logo--noche" src="{% static 'img/logo-nav-claro.png' %}" alt="" width="75" height="90">
+        <span class="brand__word">{{ site_name|upper }}</span>
+      </a>
+
+      <div class="d-flex align-items-center gap-1 order-xl-last">
+        <button type="button" class="bioma-modo" data-tema-toggle role="switch" aria-checked="false"
+                aria-label="Cambiar entre modo claro y oscuro" title="Modo claro / oscuro"><canvas aria-hidden="true"></canvas></button>
+        <a class="nav-icon d-xl-none" href="{% url 'cart:ver_carrito' %}" aria-label="Carrito, {{ cart|length }} productos">
+          <i class="bi bi-bag"></i><span class="cart-badge" data-cart-count>{{ cart|length }}</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir menú">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      </div>
+
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-xl-2 align-items-xl-center">
+          <li class="nav-item"><a class="nav-link" href="{% url 'catalog:producto_lista' %}">Catálogo</a></li>
+          {% if nav_categorias %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Categorías</a>
+            <ul class="dropdown-menu">
+              {% for c in nav_categorias %}<li><a class="dropdown-item" href="{{ c.get_absolute_url }}">{{ c.nombre }}</a></li>{% endfor %}
+            </ul>
+          </li>
+          {% endif %}
+        </ul>
+
+        <form class="nav-search mx-xl-auto" role="search" action="{% url 'catalog:producto_lista' %}" method="get">
+          <input class="form-control" type="search" name="q" value="{{ q|default:'' }}" placeholder="Buscar productos..." aria-label="Buscar productos" maxlength="100">
+          <button class="btn btn-bioma" type="submit">Buscar</button>
+        </form>
+
+        <ul class="navbar-nav ms-xl-2 align-items-xl-center gap-xl-1">
+          <li class="nav-item"><a class="nav-link nav-link--icono" href="{% url 'catalog:lista_deseos' %}" title="Lista de deseos"><i class="bi bi-heart" aria-hidden="true"></i> <span class="nav-etiqueta">Deseos</span></a></li>
+          <li class="nav-item d-none d-xl-block">
+            <a class="nav-link nav-link--icono nav-link--cart" href="{% url 'cart:ver_carrito' %}" title="Carrito">
+              <span class="nav-icono-wrap"><i class="bi bi-bag" aria-hidden="true"></i><span class="cart-badge" data-cart-count>{{ cart|length }}</span></span>
+              <span class="nav-etiqueta">Carrito</span>
+            </a>
+          </li>
+          {% if user.is_authenticated %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-person-circle"></i> {{ user.username }}</a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="{% url 'accounts:perfil' %}">Mi perfil</a></li>
+              <li><a class="dropdown-item" href="{% url 'orders:mis_pedidos' %}">Mis pedidos</a></li>
+              {% if user.is_staff %}<li><a class="dropdown-item" href="{% url 'admin:index' %}">Administración</a></li>{% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+                  <button type="submit" class="dropdown-item">Salir</button>
+                </form>
+              </li>
+            </ul>
+          </li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link nav-link--icono" href="{% url 'accounts:login' %}" title="Iniciar sesión"><i class="bi bi-person-circle" aria-hidden="true"></i> <span class="nav-etiqueta">Iniciar sesión</span></a></li>
+          <li class="nav-item"><a class="btn btn-bioma-outline ms-xl-1" href="{% url 'accounts:registro' %}">Crear cuenta</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>

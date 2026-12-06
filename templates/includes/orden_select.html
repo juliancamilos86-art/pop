@@ -1,0 +1,9 @@
+{# Selector de orden que conserva el resto de filtros #}
+<form method="get" class="orden-form">
+  {% for k, v in request.GET.items %}{% if k != "orden" and k != "page" %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+  <label for="orden" class="visually-hidden">Ordenar por</label>
+  <select id="orden" name="orden" class="form-select form-select-sm" data-autoenviar>
+    {% for valor, etiqueta in ordenes %}<option value="{{ valor }}"{% if orden == valor %} selected{% endif %}>{{ etiqueta }}</option>{% endfor %}
+  </select>
+  <noscript><button class="btn btn-sm btn-bioma">Ordenar</button></noscript>
+</form>

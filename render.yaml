@@ -18,6 +18,20 @@ services:
         sync: false        # connection string de Neon, pegada solo en Render
       - key: DB_SSL_REQUIRE
         value: "True"
+      # Pedidos y pagos por WhatsApp. El número real se guarda por tienda en el admin (Tenant > whatsapp);
+      # SITE_WHATSAPP_NUMBER es el respaldo si la tienda no tiene uno propio.
+      - key: SITE_WHATSAPP_NUMBER
+        sync: false
+      - key: SITE_URL
+        value: "https://bioma.onrender.com"
+      # Asistente Micelio: el modelo de lenguaje es opcional y viene apagado (las respuestas salen de reglas y de tu catálogo).
+      - key: BOT_LLM_ENABLED
+        value: "False"
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: BOT_MAX_MENSAJES_POR_MINUTO
+        value: "20"
+      # Nequi queda inactivo (los pedidos se pagan por WhatsApp). Se conserva por si algún día se reactiva.
       - key: NEQUI_MODE
         value: "disabled"
       - key: NEQUI_CLIENT_ID

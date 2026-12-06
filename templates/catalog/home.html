@@ -1,80 +1,247 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static tienda %}
+{% block main_class %}home{% endblock %}
 {% block content %}
-<!-- HERO SECTION (Banner Principal) -->
-<div class="row align-items-center mb-5 py-5 hero-section shadow-sm">
-    <div class="col-md-6 text-center text-md-start">
-        <h1 class="display-4 fw-bold" style="color: #20371A;">Conecta con la naturaleza</h1>
-        <p class="lead text-muted mb-4">Descubre nuestra selección de hongos, tés y productos naturales cultivados con raíz y conciencia.</p>
-        <a href="{% url 'catalog:producto_lista' %}" class="btn btn-bioma btn-lg px-4">Ver catálogo completo</a>
-    </div>
-    <div class="col-md-6 text-center">
-        <img src="{% static 'img/logo-solo.png' %}" alt="BIOMA" class="img-fluid" style="max-height: 350px; opacity: 0.9;">
-    </div>
-</div>
+{% if sin_tienda %}
+<section class="container py-5 text-center">
+  <img src="{% static 'img/logo-hero.png' %}" alt="BIOMA" class="img-fluid mb-4" style="max-height:260px" width="602" height="720">
+  <h1 class="titulo-brillo">BIOMA</h1>
+  <p class="lead">La tienda aún no está configurada para este dominio. Crea una tienda desde el panel de administración.</p>
+</section>
+{% else %}
 
-<hr class="my-5">
+<!-- HERO -->
+<section class="hero">
+  <div class="mandala" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-6 order-2 order-lg-1 text-center text-lg-start reveal">
+        <p class="hero__sobre">{{ site_name }} · productos naturales</p>
+        <h1 class="hero__titulo titulo-brillo">{{ config.hero_titulo }}</h1>
+        <p class="hero__sub">{{ config.hero_subtitulo }}</p>
+        <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-lg-start">
+          <a href="{% url 'catalog:producto_lista' %}" class="btn btn-bioma btn-lg btn-magico">{{ config.hero_boton_texto }}</a>
+          {% if site_whatsapp_url %}<a href="{{ site_whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-bioma-outline btn-lg"><i class="bi bi-whatsapp"></i> Hablar con un asesor</a>{% endif %}
+        </div>
+        <ul class="hero__beneficios">
+          <li><i class="bi bi-flower1"></i> {{ config.beneficio_1 }}</li>
+          <li><i class="bi bi-whatsapp"></i> {{ config.beneficio_2 }}</li>
+          <li><i class="bi bi-truck"></i> {{ config.beneficio_3 }}</li>
+        </ul>
+      </div>
+      <div class="col-lg-6 order-1 order-lg-2 text-center reveal">
+        <div class="hero__arte">
+          {% if config.hero_imagen %}
+            <img src="{{ config.hero_imagen|optimizada:900 }}" alt="{{ site_name }}" class="img-fluid hero__img" fetchpriority="high">
+          {% else %}
+            <img class="hero__img hero__img--dia" src="{% static 'img/logo-hero.png' %}" alt="{{ site_name }}" width="602" height="720" fetchpriority="high">
+            <img class="hero__img hero__img--noche" src="{% static 'img/logo-hero-claro.png' %}" alt="" width="602" height="720">
+          {% endif %}
+          <span class="esporas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-<!-- CATEGORÍAS DESTACADAS -->
-{% if categorias %}
-<div class="row mb-5">
-    <div class="col-12 text-center mb-4">
-        <h3 class="fw-bold" style="color: #20371A;">Explora por categoría</h3>
+{% if banners %}
+<!-- BANNERS -->
+<section class="container seccion reveal" aria-label="Destacados">
+  <div id="carruselBanners" class="carousel slide banner-carrusel" data-bs-ride="carousel">
+    <div class="carousel-inner">
+      {% for b in banners %}
+      <div class="carousel-item{% if forloop.first %} active{% endif %}">
+        <img src="{{ b.imagen|optimizada:1400 }}" class="d-block w-100" alt="{{ b.titulo }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
+        <div class="carousel-caption">
+          {% if b.etiqueta %}<span class="etiqueta">{{ b.etiqueta }}</span>{% endif %}
+          <h2>{{ b.titulo }}</h2>
+          {% if b.subtitulo %}<p>{{ b.subtitulo }}</p>{% endif %}
+          <a class="btn btn-bioma" href="{{ b.enlace|default:'/productos/' }}">{{ b.boton_texto }}</a>
+        </div>
+      </div>
+      {% endfor %}
     </div>
-    {% for cat in categorias %}
-    <div class="col-6 col-md-3 text-center mb-4">
-        <a href="{% url 'catalog:producto_lista' %}?categoria={{ cat.slug }}" class="text-decoration-none">
-            <div class="card border-0 shadow-sm p-4 h-100 card-categoria rounded-4">
-                {% if cat.imagen %}
-                    <img src="{{ cat.imagen.url }}" alt="{{ cat.nombre }}" class="img-fluid rounded-circle mx-auto mb-3" style="width: 80px; height: 80px; object-fit: cover;">
-                {% else %}
-                    <div class="bg-success bg-opacity-10 rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px; color: #20371A;">
-                        <span class="fs-2">🍄</span>
-                    </div>
-                {% endif %}
-                <h6 class="fw-bold text-dark mb-0">{{ cat.nombre }}</h6>
-            </div>
-        </a>
-    </div>
-    {% endfor %}
-</div>
-<hr class="my-5">
+    {% if banners|length > 1 %}
+    <button class="carousel-control-prev" type="button" data-bs-target="#carruselBanners" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
+    <button class="carousel-control-next" type="button" data-bs-target="#carruselBanners" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
+    {% endif %}
+  </div>
+</section>
 {% endif %}
 
-<!-- PRODUCTOS DESTACADOS -->
-<div class="row mb-4">
-    <div class="col-12 d-flex justify-content-between align-items-center">
-        <h3 class="fw-bold" style="color: #20371A;">Productos recién llegados</h3>
-        <a href="{% url 'catalog:producto_lista' %}" class="btn btn-outline-success btn-sm">Ver todos</a>
-    </div>
-</div>
-
-<div class="row g-4">
-    {% for producto in productos %}
-    <div class="col-6 col-md-4 col-lg-3">
-        <div class="card card-producto h-100 border-0 shadow-sm">
-            <a href="{{ producto.get_absolute_url }}" class="d-block overflow-hidden" style="border-radius: 12px 12px 0 0;">
-                {% with producto.imagenes.first as img %}
-                    {% if img %}
-                        <img src="{{ img.imagen.url }}" class="card-img-top" alt="{{ producto.nombre }}" style="height: 220px; width: 100%; object-fit: cover;">
-                    {% else %}
-                        <div class="bg-light d-flex align-items-center justify-content-center" style="height: 220px;">
-                            <span class="text-muted">Sin imagen</span>
-                        </div>
-                    {% endif %}
-                {% endwith %}
-            </a>
-            <div class="card-body d-flex flex-column">
-                <h6 class="fw-bold text-dark mb-1">{{ producto.nombre }}</h6>
-                <p class="text-success fw-bold mb-3">${{ producto.precio|floatformat:0 }} COP</p>
-                <a href="{{ producto.get_absolute_url }}" class="btn btn-bioma mt-auto w-100">Ver producto</a>
-            </div>
-        </div>
-    </div>
-    {% empty %}
-    <div class="col-12 text-center py-5">
-        <p class="text-muted">No hay productos disponibles en este momento.</p>
+{% if categorias %}
+<!-- CATEGORÍAS -->
+<section class="container seccion reveal">
+  <h2 class="seccion__titulo">{{ config.categorias_titulo }}</h2>
+  <div class="row g-3 justify-content-center">
+    {% for cat in categorias %}
+    <div class="col-6 col-md-3">
+      <a href="{{ cat.get_absolute_url }}" class="categoria-card">
+        {% if cat.imagen %}
+          <img src="{{ cat.imagen|optimizada:240 }}" alt="" loading="lazy" width="80" height="80">
+        {% else %}
+          <span class="categoria-card__icono" aria-hidden="true"><i class="bi bi-flower2"></i></span>
+        {% endif %}
+        <span class="categoria-card__nombre">{{ cat.nombre }}</span>
+      </a>
     </div>
     {% endfor %}
-</div>
+  </div>
+</section>
+{% endif %}
+
+{% if promo_cuenta %}
+<!-- CUENTA REGRESIVA DE PROMOCIÓN -->
+<section class="container seccion reveal">
+  <div class="cuenta-regresiva" data-fin="{{ promo_cuenta.fecha_fin|date:'c' }}">
+    <div>
+      <p class="cuenta-regresiva__sobre">Promoción vigente</p>
+      <h2 class="cuenta-regresiva__titulo">{{ promo_cuenta.nombre }} · {{ promo_cuenta.porcentaje_descuento|floatformat:"-2" }}% de descuento</h2>
+    </div>
+    <div class="cuenta-regresiva__reloj" role="timer" aria-live="off">
+      <div><b data-d>00</b><small>días</small></div>
+      <div><b data-h>00</b><small>horas</small></div>
+      <div><b data-m>00</b><small>min</small></div>
+      <div><b data-s>00</b><small>seg</small></div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if destacados %}
+<section class="container seccion reveal">
+  <div class="seccion__cabecera">
+    <h2 class="seccion__titulo">{{ config.destacados_titulo }}</h2>
+    <a href="{% url 'catalog:producto_lista' %}" class="btn btn-bioma-outline btn-sm">Ver todos</a>
+  </div>
+  <div class="row g-3 g-lg-4">
+    {% for producto in destacados %}<div class="col-6 col-md-4 col-lg-3">{% include "includes/producto_card.html" %}</div>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if ofertas %}
+<section class="container seccion reveal">
+  <div class="seccion__cabecera">
+    <div>
+      <h2 class="seccion__titulo">{{ config.ofertas_titulo }}</h2>
+      {% if config.ofertas_subtitulo %}<p class="seccion__sub">{{ config.ofertas_subtitulo }}</p>{% endif %}
+    </div>
+  </div>
+  <div class="row g-3 g-lg-4">
+    {% for producto in ofertas %}<div class="col-6 col-md-4 col-lg-3">{% include "includes/producto_card.html" %}</div>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- TEXTO DESTACADO -->
+{% if config.testimonio_texto %}
+<section class="container seccion reveal">
+  <figure class="cita">
+    <blockquote>{{ config.testimonio_texto }}</blockquote>
+    <figcaption>{{ config.testimonio_autor }}{% if config.testimonio_dato %} · {{ config.testimonio_dato }}{% endif %}</figcaption>
+  </figure>
+</section>
+{% endif %}
+
+<section class="container seccion reveal">
+  <div class="seccion__cabecera">
+    <div>
+      <h2 class="seccion__titulo">{{ config.nuevos_titulo }}</h2>
+      {% if config.nuevos_subtitulo %}<p class="seccion__sub">{{ config.nuevos_subtitulo }}</p>{% endif %}
+    </div>
+    <a href="{% url 'catalog:producto_lista' %}?orden=nuevos" class="btn btn-bioma-outline btn-sm">Ver todos</a>
+  </div>
+  {% if categorias_nuevos %}
+  <div class="filtros-chip" role="group" aria-label="Filtrar por categoría">
+    <button type="button" class="chip activo" data-filtro="todos">Todos</button>
+    {% for c in categorias_nuevos %}<button type="button" class="chip" data-filtro="{{ c.slug }}">{{ c.nombre }}</button>{% endfor %}
+  </div>
+  {% endif %}
+  <div class="row g-3 g-lg-4" id="grilla-nuevos">
+    {% for producto in nuevos %}
+    <div class="col-6 col-md-4 col-lg-3" data-categoria="{{ producto.categoria.slug|default:'' }}">{% include "includes/producto_card.html" %}</div>
+    {% empty %}
+    <div class="col-12 text-center py-5"><p class="text-muted">Pronto tendremos productos nuevos para ti.</p></div>
+    {% endfor %}
+  </div>
+</section>
+
+{% if promos %}
+<section class="container seccion reveal">
+  <div class="row g-3">
+    {% for pr in promos %}
+    <div class="col-md-6">
+      <div class="promo-bloque{% if pr.imagen %} promo-bloque--img{% endif %}">
+        {% if pr.imagen %}<img src="{{ pr.imagen|optimizada:900 }}" alt="" loading="lazy">{% endif %}
+        <div class="promo-bloque__texto">
+          <h2>{{ pr.titulo }}</h2>
+          {% if pr.texto %}<p>{{ pr.texto }}</p>{% endif %}
+          <a class="btn btn-bioma" href="{{ pr.enlace|default:'/productos/' }}">{{ pr.boton_texto }}</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if recomendados %}
+<section class="container seccion reveal">
+  <h2 class="seccion__titulo">{{ config.recomendados_titulo }}</h2>
+  <div class="row g-3 g-lg-4">
+    {% for producto in recomendados %}<div class="col-6 col-md-4 col-lg-3">{% include "includes/producto_card.html" %}</div>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- GUÍAS -->
+<section class="container seccion reveal">
+  <h2 class="seccion__titulo">{{ config.guias_titulo }}</h2>
+  <div class="row g-3">
+    {% for g in guias %}
+    <div class="col-md-4">
+      <a href="{{ g.enlace }}" class="guia-card">
+        {% if g.imagen %}<img src="{{ g.imagen|optimizada:640 }}" alt="" loading="lazy">{% endif %}
+        <span class="guia-card__etiqueta">{{ g.etiqueta }}</span>
+        <h3>{{ g.titulo }}</h3>
+        <span class="guia-card__enlace">{{ g.enlace_texto }} <i class="bi bi-arrow-right"></i></span>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- INSPIRACIÓN -->
+{% if config.inspiracion %}
+<section class="container seccion reveal">
+  <h2 class="seccion__titulo">{{ config.inspiracion_titulo }}</h2>
+  {% if config.inspiracion_texto %}<p class="seccion__sub text-center">{{ config.inspiracion_texto }}</p>{% endif %}
+  <div class="row g-3">
+    {% for img in config.inspiracion %}<div class="col-4"><img class="inspiracion-img" src="{{ img|optimizada:640 }}" alt="" loading="lazy" data-zoom="{{ img.url }}"></div>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- MAYORISTAS Y LLAMADO FINAL -->
+<section class="container seccion reveal">
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="bloque-final">
+        <h2>{{ config.mayorista_titulo }}</h2>
+        <p>{{ config.mayorista_texto }}</p>
+        {% if site_whatsapp_url %}<a class="btn btn-bioma" target="_blank" rel="noopener" href="{{ site_whatsapp_url }}"><i class="bi bi-whatsapp"></i> {{ config.mayorista_boton }}</a>{% endif %}
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="bloque-final bloque-final--claro">
+        <h2>{{ config.cta_titulo }}</h2>
+        <p>{{ config.cta_texto }}</p>
+        <a class="btn btn-bioma-outline" href="{% url 'catalog:producto_lista' %}">Explorar el catálogo</a>
+      </div>
+    </div>
+  </div>
+  <p class="text-center mt-4 confianza">{{ config.stats_texto }}</p>
+</section>
+{% endif %}
 {% endblock %}
