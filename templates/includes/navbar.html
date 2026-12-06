@@ -33,7 +33,7 @@
           {% endif %}
         </ul>
 
-        <form class="nav-search mx-xl-auto" role="search" action="{% url 'catalog:producto_lista' %}" method="get">
+        <form class="nav-search mx-xl-auto" role="search" action="{% url 'catalog:producto_lista' %}" method="get" data-sugerencias="{% url 'catalog:sugerencias' %}">
           <input class="form-control" type="search" name="q" value="{{ q|default:'' }}" placeholder="Buscar productos..." aria-label="Buscar productos" maxlength="100">
           <button class="btn btn-bioma" type="submit">Buscar</button>
         </form>

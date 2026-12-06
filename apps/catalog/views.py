@@ -1,10 +1,11 @@
 import json
+from decimal import ROUND_HALF_UP, Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Q
-from django.http import Http404
+from django.db.models import Avg, Count, F, Max, Min, Q
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -12,17 +13,19 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from apps.storefront.models import BannerHome, BannerPromo, PaginaInformativa, TarjetaGuia
+from apps.storefront.templatetags.tienda import cop, optimizada
 
-from . import services
+from . import red_micelio, services
 from .forms import ResenaForm
-from .models import Categoria, ListaDeseos, Producto
+from .models import Categoria, ListaDeseos, Producto, ProductoVariante
 
-POR_PAGINA = 12
+POR_PAGINA = 24   # múltiplo de 2, 3, 4 y 6: las filas quedan completas con cualquier tamaño de ficha
 ORDENES = [
     ("novedad", "Más recientes"),
     ("destacados", "Destacados primero"),
     ("precio_asc", "Precio: menor a mayor"),
     ("precio_desc", "Precio: mayor a menor"),
+    ("valorados", "Mejor calificados"),
     ("nombre", "Nombre A-Z"),
 ]
 _ORDEN_SQL = {
@@ -30,6 +33,7 @@ _ORDEN_SQL = {
     "destacados": ("-destacado", "-creado_en"),
     "precio_asc": ("precio", "-creado_en"),
     "precio_desc": ("-precio", "-creado_en"),
+    "valorados": (F("rating_prom").desc(nulls_last=True), "-rating_n", "-creado_en"),
     "nombre": ("nombre",),
 }
 
@@ -51,13 +55,96 @@ def _qs_base(request):
     )
 
 
+def _deseos_ids(request):
+    """Ids de los productos que la persona ya guardó, para pintar el corazón de las tarjetas sin una consulta por tarjeta."""
+    if not request.user.is_authenticated or not getattr(request, "tenant", None):
+        return set()
+    return set(ListaDeseos.objects.filter(usuario=request.user, producto__tenant=request.tenant).values_list("producto_id", flat=True))
+
+
+def _quiere_json(request):
+    return request.headers.get("x-requested-with") == "XMLHttpRequest" or "application/json" in request.headers.get("accept", "")
+
+
+def _entero_positivo(valor):
+    try:
+        n = int(float(valor))
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return n if 0 <= n < 10**9 else None
+
+
+def _filtro_ofertas(tenant):
+    """Productos con precio de oferta manual o con una promoción vigente (por producto o por categoría)."""
+    vigentes = services.promociones_vigentes(tenant)
+    filtro = Q(precio_oferta__isnull=False, precio_oferta__lt=F("precio"))
+    ids_prod = [pr.producto_id for pr in vigentes if pr.producto_id]
+    ids_cat = [pr.categoria_id for pr in vigentes if pr.categoria_id and not pr.producto_id]
+    if ids_prod:
+        filtro |= Q(id__in=ids_prod)
+    if ids_cat:
+        filtro |= Q(categoria_id__in=ids_cat)
+    return filtro
+
+
+# Parámetros de la barra de filtros (se pueden quitar uno a uno con las fichas de "filtros activos").
+_PARAMS_FILTRO = ("min", "max", "disponible", "oferta")
+
+
+def _aplicar_filtros(request, qs):
+    """Filtros de precio, disponibilidad y ofertas. Devuelve el queryset y las fichas de los filtros activos."""
+    activos = []
+    get = request.GET
+
+    def quitar(*claves):
+        q = get.copy()
+        for k in (*claves, "page"):
+            q.pop(k, None)
+        return request.path + ("?" + q.urlencode() if q else "")
+
+    minimo, maximo = _entero_positivo(get.get("min")), _entero_positivo(get.get("max"))
+    if minimo is not None and maximo is not None and minimo > maximo:
+        minimo, maximo = maximo, minimo
+    if minimo:
+        qs = qs.filter(precio__gte=minimo)
+        activos.append({"etiqueta": f"Desde ${minimo:,}".replace(",", "."), "quitar": quitar("min")})
+    if maximo is not None and get.get("max", "") != "":
+        qs = qs.filter(precio__lte=maximo)
+        activos.append({"etiqueta": f"Hasta ${maximo:,}".replace(",", "."), "quitar": quitar("max")})
+    if get.get("disponible") == "1":
+        con_stock = ProductoVariante.objects.filter(stock__gt=0).values("producto_id")
+        qs = qs.filter(Q(stock__gt=0) | Q(id__in=con_stock))
+        activos.append({"etiqueta": "Disponibles", "quitar": quitar("disponible")})
+    if get.get("oferta") == "1":
+        qs = qs.filter(_filtro_ofertas(request.tenant))
+        activos.append({"etiqueta": "En oferta", "quitar": quitar("oferta")})
+    return qs, activos, quitar(*_PARAMS_FILTRO)
+
+
 def _listar(request, qs):
-    """Aplica orden y paginación; deja las promociones vigentes ya calculadas en la página."""
+    """Aplica orden y paginación; deja las promociones vigentes y la calificación ya calculadas en la página."""
     orden = request.GET.get("orden") if request.GET.get("orden") in _ORDEN_SQL else "novedad"
+    qs = qs.annotate(
+        rating_prom=Avg("resenas__puntuacion", filter=Q(resenas__aprobada=True)),
+        rating_n=Count("resenas", filter=Q(resenas__aprobada=True), distinct=True),
+    )
     paginator = Paginator(qs.order_by(*_ORDEN_SQL[orden]), POR_PAGINA)
     pagina = paginator.get_page(request.GET.get("page"))
     pagina.object_list = services.attach_promociones(pagina.object_list, request.tenant)
     return pagina, orden
+
+
+def _contexto_listado(request, base, pagina, orden):
+    """Datos comunes de /productos/ y de las categorías: rango de precios, filtros activos y corazones."""
+    rango = base.aggregate(minimo=Min("precio"), maximo=Max("precio"))
+    return {
+        "page_obj": pagina, "orden": orden, "ordenes": ORDENES,
+        "rango_min": int(rango["minimo"] or 0), "rango_max": int(rango["maximo"] or 0),
+        "valor_min": request.GET.get("min", ""), "valor_max": request.GET.get("max", ""),
+        "solo_disponibles": request.GET.get("disponible") == "1", "solo_ofertas": request.GET.get("oferta") == "1",
+        "deseos_ids": _deseos_ids(request),
+        "ruta": request.path,
+    }
 
 
 def _guias(request):
@@ -118,14 +205,17 @@ def home(request):
         "recomendados": recomendados,
         "promos": list(BannerPromo.objects.filter(tenant=tenant, activo=True)[:2]),
         "guias": _guias(request),
+        "deseos_ids": _deseos_ids(request),
+        "red_micelio": red_micelio.especies_para(request),
         # Compatibilidad con la plantilla anterior
         "productos": nuevos,
     })
 
 
 def producto_lista(request):
-    """RF-08: listado con búsqueda (nombre, descripción, marca, categoría), filtro, orden y paginación."""
-    qs = _qs_base(request)
+    """RF-08: listado con búsqueda (nombre, descripción, marca, categoría), filtros, orden y paginación."""
+    base = _qs_base(request)
+    qs = base
     q = (request.GET.get("q") or "").strip()[:100]
     for palabra in q.split():
         qs = qs.filter(
@@ -135,12 +225,15 @@ def producto_lista(request):
     categoria_slug = request.GET.get("categoria") or ""
     if categoria_slug:
         qs = qs.filter(categoria__slug=categoria_slug)
+    qs, activos, limpiar = _aplicar_filtros(request, qs)
     pagina, orden = _listar(request, qs)
     categorias = Categoria.objects.filter(tenant=request.tenant, activa=True) if request.tenant else Categoria.objects.none()
-    return render(request, "catalog/producto_lista.html", {
-        "page_obj": pagina, "categorias": categorias, "q": q, "orden": orden, "ordenes": ORDENES,
-        "categoria_activa": categoria_slug,
+    contexto = _contexto_listado(request, base, pagina, orden)
+    contexto.update({
+        "categorias": categorias, "q": q, "categoria_activa": categoria_slug,
+        "filtros_activos": activos, "limpiar_filtros": limpiar,
     })
+    return render(request, "catalog/producto_lista.html", contexto)
 
 
 def categoria_detalle(request, slug):
@@ -148,10 +241,40 @@ def categoria_detalle(request, slug):
     if not getattr(request, "tenant", None):
         raise Http404
     categoria = get_object_or_404(Categoria, tenant=request.tenant, slug=slug, activa=True)
-    pagina, orden = _listar(request, _qs_base(request).filter(categoria=categoria))
-    return render(request, "catalog/categoria_detalle.html", {
-        "categoria": categoria, "page_obj": pagina, "orden": orden, "ordenes": ORDENES,
-        "categorias": Categoria.objects.filter(tenant=request.tenant, activa=True),
+    base = _qs_base(request).filter(categoria=categoria)
+    qs, activos, limpiar = _aplicar_filtros(request, base)
+    pagina, orden = _listar(request, qs)
+    contexto = _contexto_listado(request, base, pagina, orden)
+    contexto.update({
+        "categoria": categoria, "categorias": Categoria.objects.filter(tenant=request.tenant, activa=True),
+        "filtros_activos": activos, "limpiar_filtros": limpiar,
+    })
+    return render(request, "catalog/categoria_detalle.html", contexto)
+
+
+def sugerencias(request):
+    """Autocompletado del buscador: hasta 6 productos y 3 categorías que coinciden con lo que se va escribiendo."""
+    tenant = getattr(request, "tenant", None)
+    q = (request.GET.get("q") or "").strip()[:60]
+    if not tenant or len(q) < 2:
+        return JsonResponse({"productos": [], "categorias": []})
+    productos = services.attach_promociones(
+        _qs_base(request).filter(Q(nombre__icontains=q) | Q(marca__icontains=q) | Q(categoria__nombre__icontains=q))
+        .order_by("-destacado", "nombre")[:6],
+        tenant,
+    )
+    categorias = Categoria.objects.filter(tenant=tenant, activa=True, nombre__icontains=q)[:3]
+    return JsonResponse({
+        "productos": [
+            {
+                "nombre": p.nombre, "url": p.get_absolute_url(), "precio": cop(p.precio_actual),
+                "antes": cop(p.precio) if p.tiene_descuento else "", "disponible": p.disponible,
+                "imagen": optimizada(p.imagen_principal.imagen, 120) if p.imagen_principal else "",
+                "categoria": p.categoria.nombre if p.categoria else "",
+            }
+            for p in productos
+        ],
+        "categorias": [{"nombre": c.nombre, "url": c.get_absolute_url()} for c in categorias],
     })
 
 
@@ -181,7 +304,23 @@ def producto_detalle(request, slug):
     }
     en_deseos = request.user.is_authenticated and ListaDeseos.objects.filter(usuario=request.user, producto=producto).exists()
     resenas = [r for r in producto.resenas.select_related("usuario").all() if r.aprobada or request.user.is_staff]
+    aprobadas = [r for r in resenas if r.aprobada]
+    total = len(aprobadas)
+    promedio = float((Decimal(sum(r.puntuacion for r in aprobadas)) / total).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)) if total else 0
+    distribucion = [
+        {"estrellas": n, "cantidad": c, "porcentaje": round(c * 100 / total) if total else 0}
+        for n in (5, 4, 3, 2, 1) for c in [sum(1 for r in aprobadas if r.puntuacion == n)]
+    ]
+    img = producto.imagen_principal
+    datos_vista = {
+        "id": producto.id, "nombre": producto.nombre, "url": producto.get_absolute_url(),
+        "imagen": optimizada(img.imagen, 400) if img else "",
+        "precio": int(producto.precio_actual), "antes": int(producto.precio) if producto.tiene_descuento else 0,
+    }
     return render(request, "catalog/producto_detalle.html", {
+        "datos_vista": datos_vista,
+        "resumen_resenas": {"promedio": promedio, "total": total, "distribucion": distribucion},
+        "deseos_ids": _deseos_ids(request),
         "producto": producto,
         "imagenes": imagenes,
         "presentaciones": presentaciones,
@@ -215,8 +354,15 @@ def crear_resena(request, slug):
 
 @login_required
 def lista_deseos(request):
-    deseos = ListaDeseos.objects.filter(usuario=request.user).select_related("producto").prefetch_related("producto__imagenes")
-    return render(request, "catalog/lista_deseos.html", {"deseos": deseos})
+    deseos = list(
+        ListaDeseos.objects.filter(usuario=request.user)
+        .select_related("producto", "producto__categoria")
+        .prefetch_related("producto__imagenes", "producto__variantes")
+    )
+    productos = services.attach_promociones([d.producto for d in deseos], request.tenant) if getattr(request, "tenant", None) else []
+    return render(request, "catalog/lista_deseos.html", {
+        "deseos": deseos, "productos": productos, "deseos_ids": {d.producto_id for d in deseos},
+    })
 
 
 @login_required
@@ -224,11 +370,15 @@ def lista_deseos(request):
 def alternar_deseo(request, producto_id):
     producto = get_object_or_404(Producto, id=producto_id, tenant=request.tenant)
     item, creado = ListaDeseos.objects.get_or_create(usuario=request.user, producto=producto)
-    if creado:
-        messages.success(request, "Se guardó en tu lista de deseos.")
-    else:
+    if not creado:
         item.delete()
-        messages.info(request, "Se quitó de tu lista de deseos.")
+    if _quiere_json(request):
+        return JsonResponse({
+            "ok": True, "activo": creado,
+            "mensaje": "Se guardó en tu lista de deseos." if creado else "Se quitó de tu lista de deseos.",
+        })
+    (messages.success if creado else messages.info)(
+        request, "Se guardó en tu lista de deseos." if creado else "Se quitó de tu lista de deseos.")
     destino = request.META.get("HTTP_REFERER", "")
     if not (destino and url_has_allowed_host_and_scheme(destino, allowed_hosts={request.get_host()}, require_https=request.is_secure())):
         destino = reverse("catalog:home")

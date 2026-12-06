@@ -5,6 +5,61 @@
 
 ---
 
+## Versión 2.2 · 6 de diciembre de 2026
+
+Nueva sección de la portada: "Red de micelio", una animación guiada por el scroll. No hay migraciones ni variables
+de entorno nuevas.
+
+### Agregado
+- Escena fija de pantalla completa bajo el hero: al bajar cambian el hongo, su paleta de color, la palabra gigante
+  del fondo, la tarjeta de datos (tipo, sabor, cómo y momento de uso), el medidor bienestar a cocina y la red de
+  hifas, que brota desde la base de cada hongo y se dibuja distinta en cada escena.
+- Siete ilustraciones SVG propias: un hongo de psilocibina como emblema psicodélico (solo arte, sin producto ni
+  compra), melena de león, reishi, cordyceps, shiitake, ostra y cola de pavo.
+- Precio y botones Agregar o Ver producto cuando la tienda tiene un producto que coincide con la especie.
+- Navegación por puntos, barra de progreso, tema oscuro y diseño propio para celular.
+- Alternativa estática (sin JavaScript o con reducir movimiento).
+- 6 pruebas nuevas (153 en total).
+
+## Versión 2.1 · 6 de diciembre de 2026
+
+Mejora del catálogo y de la ficha de producto, tomando lo mejor del catálogo de Diferent 777 y adaptándolo a la
+identidad de BIOMA. No hay migraciones ni variables de entorno nuevas.
+
+### Agregado
+
+**Catálogo (`/productos/` y categorías)**
+- Barra fija con categorías, orden, tamaño de las fichas (2 a 6 columnas en escritorio, 1 a 3 en celular, recordado
+  en el navegador) y panel de filtros.
+- Filtros por precio, disponibilidad (considera el stock de las presentaciones) y ofertas (oferta manual o promoción
+  vigente), con fichas de filtros activos que se quitan una a una.
+- Orden "Mejor calificados" (solo reseñas aprobadas).
+- Paginación de 24 productos con botón "Ver más productos" sin recargar; la numeración queda como respaldo sin JavaScript.
+- Contenedor de hasta 1680 px para pantallas ultra anchas.
+- Buscador con sugerencias de productos y categorías (`/buscar/sugerencias/`), limitado a la tienda actual.
+
+**Tarjeta de producto**
+- Segunda foto al pasar el cursor, corazón de deseos sin recargar (también sin sesión, que lleva al inicio de sesión),
+  agregado rápido al carrito, calificación, aviso de pocas unidades.
+
+**Ficha de producto**
+- Galería con miniaturas verticales o horizontales, flechas, contador, fondo difuminado, zoom con el cursor, visor a
+  pantalla completa con teclado y gestos, y video como miniatura de la galería.
+- Caja de compra fija en el celular, cantidad limitada al stock de la presentación elegida, compartir por WhatsApp o
+  copiando el enlace, resumen de reseñas con barras por estrellas, "Vistos recientemente" y `aggregateRating` en los
+  datos estructurados.
+
+### Cambiado
+- `POR_PAGINA` del catálogo pasó de 12 a 24.
+- La lista de deseos responde en JSON a las peticiones del navegador (el formulario normal sigue funcionando).
+- El promedio de reseñas de la ficha se redondea hacia arriba en el punto medio (4,25 se muestra como 4,3).
+- La lista de deseos precarga las presentaciones para no hacer una consulta por tarjeta.
+
+### Pruebas
+- 16 pruebas nuevas (147 en total). Revisión en Chrome en escritorio, pantalla de 2560 px, celular y modo oscuro.
+
+---
+
 ## Versión 2.0 · 6 de diciembre de 2026
 
 Rediseño y ampliación de BIOMA tomando como referencia las funciones de Diferent 777, adaptadas a la identidad, la

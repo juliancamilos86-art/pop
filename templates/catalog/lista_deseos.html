@@ -2,13 +2,10 @@
 {% block title %}Mi lista de deseos · {{ site_name }}{% endblock %}
 {% block content %}
 <h1 class="h3 mb-4">Mi lista de deseos</h1>
-<div class="row g-3 g-lg-4">
-{% for d in deseos %}
-  <div class="col-6 col-md-4 col-lg-3">
-    {% include "includes/producto_card.html" with producto=d.producto %}
-  </div>
+<div class="grid-productos" data-grid-productos>
+{% for producto in productos %}{% include "includes/producto_card.html" %}
 {% empty %}
-  <div class="col-12 text-center py-5">
+  <div class="grid-productos__vacio text-center py-5">
     <p class="lead">Aún no has guardado productos.</p>
     <a class="btn btn-bioma" href="{% url 'catalog:producto_lista' %}">Explorar el catálogo</a>
   </div>

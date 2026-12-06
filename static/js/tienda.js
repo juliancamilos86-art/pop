@@ -33,6 +33,7 @@
         window.setTimeout(function () { d.remove(); }, 4200);
     }
     window.biomaAviso = aviso;
+    window.biomaUtil = { csrf: csrf, cop: cop, aviso: aviso };
 
     /* ---------- Zoom de imágenes ---------- */
     document.addEventListener("click", function (e) {
@@ -92,43 +93,47 @@
     });
 
     /* ---------- Ficha de producto ---------- */
+    /* La galería (miniaturas, flechas, zoom, visor y video) vive en catalogo.js. */
     var form = $("#form-compra");
-    var principal = $("#img-principal");
-    $$(".miniatura").forEach(function (mini) {
-        mini.addEventListener("click", function () {
-            if (!principal) return;
-            principal.src = mini.getAttribute("data-src");
-            principal.setAttribute("data-zoom", mini.getAttribute("data-zoom"));
-            $$(".miniatura").forEach(function (x) { x.classList.toggle("activa", x === mini); });
-        });
-    });
 
     if (form) {
         var datos = {};
         try { datos = JSON.parse(form.getAttribute("data-variantes") || "{}"); } catch (e) { datos = {}; }
-        var cantidad = $("#cantidad"), precio = $("#precio-actual"), antes = $("#precio-antes"), aviso_stock = $("#stock-aviso"), pct = $("#precio-pct");
+        var cantidad = $("#cantidad"), precio = $("#precio-actual"), antes = $("#precio-antes"), aviso_stock = $("#stock-aviso"), pct = $("#precio-pct"), barra_precio = $("#barra-precio");
+
+        /* Mantiene la cantidad dentro del stock y apaga los botones que ya no pueden usarse */
+        function sincronizarCantidad() {
+            if (!cantidad) return;
+            var max = Number(cantidad.max) || 99;
+            var n = Math.min(max, Math.max(1, Math.floor(Number(cantidad.value)) || 1));
+            cantidad.value = n;
+            $$("[data-cant]", form).forEach(function (b) {
+                var delta = Number(b.getAttribute("data-cant"));
+                b.disabled = delta < 0 ? n <= 1 : n >= max;
+            });
+        }
 
         function aplicarVariante() {
             var sel = $('input[name="variante_id"]:checked', form);
             if (!sel || !datos[sel.value]) return;
             var v = datos[sel.value];
             if (precio) precio.textContent = cop(v.precio);
+            if (barra_precio) barra_precio.textContent = cop(v.precio);
             if (antes) { antes.textContent = cop(v.precio_antes); antes.hidden = !(v.precio_antes > v.precio); }
             if (pct) pct.hidden = !(v.precio_antes > v.precio);
-            if (cantidad) { cantidad.max = v.stock; if (Number(cantidad.value) > v.stock) cantidad.value = Math.max(1, v.stock); }
+            if (cantidad) { cantidad.max = v.stock; sincronizarCantidad(); }
             if (aviso_stock) aviso_stock.textContent = v.stock <= 5 ? "Quedan " + v.stock + " unidad" + (v.stock === 1 ? "" : "es") + " de esta presentación." : "";
-            if (v.imagen && principal) { principal.src = v.imagen; principal.setAttribute("data-zoom", v.imagen); }
         }
         $$('input[name="variante_id"]', form).forEach(function (r) { r.addEventListener("change", aplicarVariante); });
         aplicarVariante();
 
         $$("[data-cant]", form).forEach(function (b) {
             b.addEventListener("click", function () {
-                var max = Number(cantidad.max) || 99;
-                var n = (Number(cantidad.value) || 1) + Number(b.getAttribute("data-cant"));
-                cantidad.value = Math.min(max, Math.max(1, n));
+                cantidad.value = (Number(cantidad.value) || 1) + Number(b.getAttribute("data-cant"));
+                sincronizarCantidad();
             });
         });
+        if (cantidad) { cantidad.addEventListener("change", sincronizarCantidad); sincronizarCantidad(); }
 
         /* Agregar sin recargar; si algo falla, se envía el formulario normal */
         form.addEventListener("submit", function (e) {

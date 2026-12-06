@@ -1,0 +1,57 @@
+{# Barra fija del catálogo: categorías, orden, tamaño de las fichas y filtros. Se usa en /productos/ y en cada categoría. #}
+<div class="cat-bar" id="cat-bar">
+  <div class="cat-bar__fila">
+    <nav class="cat-bar__tabs" aria-label="Categorías">
+      {% if categoria %}
+        <a class="chip" href="{% url 'catalog:producto_lista' %}">Todas</a>
+        {% for c in categorias %}<a class="chip{% if c.pk == categoria.pk %} activo{% endif %}"{% if c.pk == categoria.pk %} aria-current="page"{% endif %} href="{{ c.get_absolute_url }}">{{ c.nombre }}</a>{% endfor %}
+      {% else %}
+        <a class="chip{% if not categoria_activa %} activo{% endif %}" href="{% url 'catalog:producto_lista' %}{% if q %}?q={{ q|urlencode }}{% endif %}">Todas</a>
+        {% for c in categorias %}<a class="chip{% if categoria_activa == c.slug %} activo{% endif %}"{% if categoria_activa == c.slug %} aria-current="page"{% endif %} href="?{% if q %}q={{ q|urlencode }}&amp;{% endif %}categoria={{ c.slug }}">{{ c.nombre }}</a>{% endfor %}
+      {% endif %}
+    </nav>
+    <div class="cat-bar__controles">
+      <button type="button" class="chip chip--filtros{% if filtros_activos %} activo{% endif %}" data-bs-toggle="collapse" data-bs-target="#panel-filtros" aria-expanded="{% if filtros_activos %}true{% else %}false{% endif %}" aria-controls="panel-filtros">
+        <i class="bi bi-funnel" aria-hidden="true"></i> Filtros{% if filtros_activos %} <span class="chip__n">{{ filtros_activos|length }}</span>{% endif %}
+      </button>
+      {% include "includes/orden_select.html" %}
+      <div class="densidad" role="group" aria-label="Tamaño de las fichas" data-densidad hidden>
+        <span class="densidad__titulo">Vista</span>
+        <button type="button" data-densidad-menos aria-label="Fichas más grandes"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+        <output data-densidad-valor aria-live="polite">4</output>
+        <button type="button" data-densidad-mas aria-label="Fichas más pequeñas"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="collapse{% if filtros_activos %} show{% endif %}" id="panel-filtros">
+    <form class="filtros-panel" method="get" action="{{ ruta }}">
+      {% for k, v in request.GET.items %}{% if k != "min" and k != "max" and k != "disponible" and k != "oferta" and k != "page" %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+      <div class="filtros-panel__grupo">
+        <span class="filtros-panel__titulo">Precio (COP)</span>
+        <div class="filtros-panel__precio">
+          <label class="visually-hidden" for="f-min">Precio mínimo</label>
+          <input id="f-min" class="form-control form-control-sm" type="number" name="min" min="0" step="1000" inputmode="numeric" placeholder="{{ rango_min }}" value="{{ valor_min }}">
+          <span aria-hidden="true">a</span>
+          <label class="visually-hidden" for="f-max">Precio máximo</label>
+          <input id="f-max" class="form-control form-control-sm" type="number" name="max" min="0" step="1000" inputmode="numeric" placeholder="{{ rango_max }}" value="{{ valor_max }}">
+        </div>
+      </div>
+      <div class="filtros-panel__grupo">
+        <label class="form-check"><input class="form-check-input" type="checkbox" name="disponible" value="1"{% if solo_disponibles %} checked{% endif %}> <span class="form-check-label">Solo disponibles</span></label>
+        <label class="form-check"><input class="form-check-input" type="checkbox" name="oferta" value="1"{% if solo_ofertas %} checked{% endif %}> <span class="form-check-label">Solo ofertas</span></label>
+      </div>
+      <div class="filtros-panel__acciones">
+        <button type="submit" class="btn btn-bioma btn-sm">Aplicar</button>
+        {% if filtros_activos %}<a class="btn btn-bioma-outline btn-sm" href="{{ limpiar_filtros }}">Limpiar</a>{% endif %}
+      </div>
+    </form>
+  </div>
+
+  {% if filtros_activos %}
+  <ul class="filtros-activos" aria-label="Filtros activos">
+    {% for f in filtros_activos %}<li><a class="chip activo" href="{{ f.quitar }}" aria-label="Quitar filtro {{ f.etiqueta }}">{{ f.etiqueta }} <i class="bi bi-x-lg" aria-hidden="true"></i></a></li>{% endfor %}
+    <li><a class="filtros-activos__limpiar" href="{{ limpiar_filtros }}">Quitar todos</a></li>
+  </ul>
+  {% endif %}
+</div>

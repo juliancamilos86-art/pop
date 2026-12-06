@@ -1,0 +1,71 @@
+{% load tienda %}
+{# Red de micelio: vitrina de la portada que se recorre con el scroll. Sin JavaScript o con movimiento reducido se ve como una lista normal. #}
+{% include "includes/red_micelio_sprite.html" %}
+<section class="rm" data-red-micelio aria-labelledby="rm-titulo">
+  <div class="rm__track">
+    <div class="rm__stage">
+      <canvas class="rm__red" aria-hidden="true"></canvas>
+      <div class="rm__velo" aria-hidden="true"></div>
+
+      <header class="rm__cab">
+        <p class="rm__kicker"><i class="bi bi-diagram-3" aria-hidden="true"></i> Red de micelio</p>
+        <h2 id="rm-titulo" class="rm__titulo">Debajo de todo hay una sola red</h2>
+        <p class="rm__sub">Desliza y sigue las hifas hasta cada hongo.</p>
+      </header>
+
+      <div class="rm__escenas">
+        {% for e in red_micelio %}
+        <article class="rm-esc{% if e.arte %} rm-esc--arte{% endif %}" data-fondo="{{ e.fondo }}" data-acento="{{ e.acento }}" data-tinta="{{ e.tinta }}" data-uso="{{ e.uso }}"{% if e.oscuro %} data-oscuro="1"{% endif %} style="--rm-fondo:{{ e.fondo }};--rm-acento:{{ e.acento }};--rm-tinta:{{ e.tinta }}">
+          <span class="rm-esc__palabra" aria-hidden="true">{{ e.palabra }}</span>
+          <div class="rm-esc__arte">
+            <svg viewBox="0 0 400 440" role="img" aria-label="Ilustración: {{ e.nombre }}"><use href="#rm-sym-{{ e.simbolo }}"/></svg>
+          </div>
+          <div class="rm-esc__card">
+            <p class="rm-esc__num"><span>{{ e.numero|stringformat:"02d" }}</span> / {{ red_micelio|length|stringformat:"02d" }} · {{ e.tipo }}</p>
+            <h3 class="rm-esc__nombre">{{ e.nombre }}</h3>
+            {% if e.cientifico %}<p class="rm-esc__cient">{{ e.cientifico }}</p>{% endif %}
+            <p class="rm-esc__resumen">{{ e.resumen }}</p>
+            {% if not e.arte %}
+            <dl class="rm-esc__datos">
+              <div><dt>Sabor</dt><dd>{{ e.sabor }}</dd></div>
+              <div><dt>Cómo</dt><dd>{{ e.como }}</dd></div>
+              <div><dt>Momento</dt><dd>{{ e.momento }}</dd></div>
+            </dl>
+            <div class="rm-medidor" role="img" aria-label="Uso: de bienestar a cocina, {{ e.uso }} de 100">
+              <svg viewBox="0 0 120 70" aria-hidden="true">
+                <path class="rm-medidor__pista" d="M10 62A50 50 0 0 1 110 62" fill="none" stroke-width="8" stroke-linecap="round" pathLength="100"/>
+                <path class="rm-medidor__valor" d="M10 62A50 50 0 0 1 110 62" fill="none" stroke-width="8" stroke-linecap="round" pathLength="100" style="--uso:{{ e.uso }}"/>
+                <g class="rm-medidor__aguja" style="--giro:{% widthratio e.uso 100 180 %}deg"><path d="M60 62L60 24" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="62" r="5"/></g>
+              </svg>
+              <span class="rm-medidor__izq">Bienestar</span><span class="rm-medidor__der">Cocina</span>
+            </div>
+            {% endif %}
+            <div class="rm-esc__acciones">
+              {% if e.producto %}
+                <p class="rm-esc__precio"><strong>{{ e.producto.precio_actual|cop }}</strong>{% if e.producto.tiene_descuento %} <s>{{ e.producto.precio|cop }}</s>{% endif %}</p>
+                {% if e.agregar_rapido %}
+                <form method="post" action="{% url 'cart:agregar' e.producto.id %}" data-agregar-rapido>
+                  {% csrf_token %}<input type="hidden" name="cantidad" value="1">
+                  <button type="submit" class="btn btn-bioma"><i class="bi bi-bag-plus"></i> Agregar</button>
+                </form>
+                {% endif %}
+                <a class="btn btn-bioma-outline" href="{{ e.url }}">Ver producto</a>
+              {% elif e.arte %}
+                <a class="btn btn-bioma" href="{{ e.tienda_url }}">Entrar a la tienda</a>
+              {% else %}
+                <a class="btn btn-bioma-outline" href="{{ e.buscar_url }}">Buscar en la tienda</a>
+                {% if site_whatsapp_url %}<a class="btn btn-bioma-outline" href="{{ site_whatsapp_url }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Preguntar</a>{% endif %}
+              {% endif %}
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      <nav class="rm__puntos" aria-label="Elegir hongo">
+        {% for e in red_micelio %}<button type="button" class="rm__punto" data-ir="{{ forloop.counter0 }}" aria-label="{{ e.palabra }}"><span>{{ e.palabra }}</span></button>{% endfor %}
+      </nav>
+      <div class="rm__barra" aria-hidden="true"><i></i></div>
+    </div>
+  </div>
+</section>

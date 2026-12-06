@@ -2,7 +2,7 @@
 
 **Autor:** Julián Camilo Quintero Martínez · Junior Infrastructure Engineer
 **Fecha:** 6 de diciembre de 2026
-**Versión:** 2.0 (rediseño completo con pedidos por WhatsApp y asistente Micelio)
+**Versión:** 2.2 (catálogo mejorado y portada con Red de micelio)
 
 ---
 
@@ -39,7 +39,7 @@ Puntos clave:
 | Cloudinary | Almacenamiento de imágenes de productos y banners |
 | WhiteNoise | Archivos estáticos comprimidos en producción |
 | Gunicorn + Render | Servidor y alojamiento |
-| pytest-django | Pruebas automatizadas (131 pruebas) |
+| pytest-django | Pruebas automatizadas (153 pruebas) |
 | OpenRouter (opcional, apagado) | Respaldo con modelo de lenguaje para el asistente |
 
 ---
@@ -119,6 +119,31 @@ tercero**. Este modo está probado con simulaciones, no contra la API real.
   generados por tienda.
 - **Páginas de error 404 y 500** con la marca.
 
+### Catálogo y ficha de producto (versión 2.1)
+
+- **Barra fija del catálogo** (queda pegada bajo el encabezado): pestañas de categorías con desplazamiento lateral,
+  orden (incluye "Mejor calificados"), tamaño de las fichas y panel de filtros.
+- **Tamaño de las fichas ("Vista" más y menos)**: de 2 a 6 columnas en pantallas grandes (por defecto 4) y de 1 a 3
+  en celular (por defecto 2). La elección se recuerda en el navegador. Cada página trae 24 productos, que se reparten
+  en filas completas con 2, 3, 4 o 6 columnas.
+- **Filtros** por rango de precio, solo disponibles (cuenta productos cuyo stock está en las presentaciones) y solo
+  ofertas (oferta manual o promoción vigente por producto o categoría). Los filtros activos aparecen como fichas que se
+  quitan una a una y se conservan al cambiar de orden, categoría o página.
+- **"Ver más productos"** carga la siguiente página sin recargar; sin JavaScript queda la paginación numerada.
+- **Tarjeta de producto**: segunda foto al pasar el cursor, corazón de deseos (sin sesión lleva al inicio de sesión),
+  agregado rápido al carrito (si el producto tiene presentaciones lleva a la ficha para elegirla), calificación,
+  aviso de pocas unidades y etiqueta de descuento.
+- **Buscador con sugerencias** (desde 2 letras): productos y categorías de la tienda actual, con navegación por
+  teclado. Sin JavaScript funciona la búsqueda normal.
+- **Ficha de producto**: galería con miniaturas verticales (escritorio) u horizontales (celular), flechas, contador,
+  fondo difuminado para fotos que no son cuadradas, zoom al pasar el cursor, visor a pantalla completa (teclado, deslizar
+  con el dedo y zoom), video como una miniatura más de la galería (se carga solo al hacer clic), la foto de cada
+  presentación reemplaza la principal, cantidad limitada al stock, caja de compra fija en el celular, compartir por
+  WhatsApp o copiando el enlace, resumen de reseñas con barras por estrellas y "Vistos recientemente" (se guarda solo
+  en el navegador de la persona).
+- **Datos estructurados**: la ficha incluye `aggregateRating` cuando hay reseñas aprobadas.
+- **Contenedor ancho**: el catálogo usa hasta 1680 px en pantallas ultra anchas.
+
 ---
 
 ## 6. Estructura del proyecto
@@ -135,9 +160,21 @@ tercero**. Este modo está probado con simulaciones, no contra la API real.
 | `apps/support` | Motor de Micelio, API del chat, preguntas frecuentes, conversaciones y escalado |
 | `apps/payments` | Integración Nequi, **inactiva** (ver sección 10) |
 
-Plantillas en `templates/`, estilos en `static/css/` (`bioma.css`, `tienda.css`, `magia.css`, `tema.css`,
-`micelio.css`) y scripts en `static/js/` (`particles.js`, `tienda.js`, `magia.js`, `tema-pixel.js`, `pie.js`,
-`micelio.js`).
+### Red de micelio (portada con scroll)
+
+Bloque de la portada, justo debajo del hero, que se recorre con el scroll: una escena fija cambia de hongo, de paleta
+y de red de hifas (dibujada en canvas) a medida que se baja. Datos y reglas en `apps/catalog/red_micelio.py`;
+plantilla `templates/includes/red_micelio.html`; ilustraciones SVG en `templates/includes/red_micelio_sprite.html`.
+
+- La primera escena es el emblema psicodélico de BIOMA (un hongo de psilocibina ilustrado). Es solo arte: no
+  está ligada a ningún producto ni tiene botón de compra. Las otras seis son hongos funcionales y comestibles.
+- Si hay un producto cuyo nombre coincide con la especie (por alias), la escena muestra su precio y los botones
+  Agregar o Ver producto; si no, ofrece buscarlo en la tienda o preguntar por WhatsApp. No requiere configuración.
+- Sin JavaScript o con "reducir movimiento" se muestra como lista de tarjetas. Respeta el modo oscuro.
+
+Plantillas en `templates/`, estilos en `static/css/` (`bioma.css`, `tienda.css`, `catalogo.css`, `magia.css`,
+`tema.css`, `micelio.css`, `red-micelio.css`) y scripts en `static/js/` (`particles.js`, `tienda.js`, `catalogo.js`, `magia.js`,
+`tema-pixel.js`, `pie.js`, `micelio.js`, `red-micelio.js`).
 
 ---
 
@@ -227,14 +264,16 @@ Sin `DATABASE_URL`, el proyecto usa SQLite local. Abrir `http://localhost:8000/`
 ## 12. Pruebas y verificación
 
 ```bash
-pytest                                  # 131 pruebas
+pytest                                  # 153 pruebas
 python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
 
 Las pruebas cubren tenants, catálogo, presentaciones, promociones, cupones, carrito, checkout, mensaje de WhatsApp,
 stock (incluida la cancelación y reactivación de pedidos), páginas informativas, boletín, SEO, Micelio (búsqueda con
-errores, seguridad, límite de mensajes, escalado, respaldo simulado) y pagos Nequi.
+errores, seguridad, límite de mensajes, escalado, respaldo simulado), pagos Nequi y el catálogo (filtros de precio,
+disponibilidad y ofertas, valores inválidos en la URL, orden por calificación, paginación de 24 con "Ver más",
+sugerencias aisladas por tienda, corazón sin recargar, tarjeta, resumen de reseñas, video y datos estructurados).
 
 Además se recorrió el sitio en un navegador real (Chrome) en escritorio y móvil: portada, catálogo, ficha con cambio de
 presentación, carrito, inicio de sesión, cupón, checkout, confirmación con apertura de WhatsApp, mis pedidos, Micelio,
